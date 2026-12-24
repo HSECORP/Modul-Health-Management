@@ -1,5 +1,5 @@
 // Menyimpan aplikasi di HP agar bisa dibuka tanpa sinyal. Naikkan VERSI setiap update.
-const VERSI = 'sims-health-0.6.0-dev';
+const VERSI = 'sims-health-0.7.0-dev';
 const BERKAS = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSI).then(c => c.addAll(BERKAS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

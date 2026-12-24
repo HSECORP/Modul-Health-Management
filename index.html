@@ -135,6 +135,7 @@ button,.tombol{border-radius:12px}input,select,textarea{border-radius:12px}
   main{padding:12px 12px 100px}#status{padding:10px 12px 0}#toast{bottom:92px}
 }
 @media print{.bawah,#status,.cepat{display:none}.utama{color:#000;background:none;box-shadow:none}}
+.tabel td.bungkus{white-space:pre-line;min-width:90px}
 </style>
 </head>
 <body>
@@ -145,7 +146,7 @@ button,.tombol{border-radius:12px}input,select,textarea{border-radius:12px}
 // Jika dibuka dari Apps Script, biarkan apa adanya.
 window.CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycby_ZQzzWTQxKAF-s1sJNBwj475nJ-ROfkT-YabJCehbqubjI3iiCK0UN2nOWwTsFqEK/exec',
-  APP_VERSION: '0.6.0-dev'
+  APP_VERSION: '0.7.0-dev'
 };
 </script>
 <!-- config.js (opsional) menyimpan URL agar tidak hilang saat index.html diperbarui -->
@@ -233,6 +234,13 @@ async function api(action, body = {}) {
 
 async function apiBaca(action, body) {
   if (!BISA_OFFLINE || !user) return kirim({ action, token, ...body });
+  // rekam medis tidak disalin ke HP; hanya isian yang belum terkirim yang ada di antrean
+  if (action === 'list' && body.tabel === 'Kunjungan') {
+    try {
+      if (!token) throw new TanpaSinyal('offline');
+      return gabungAntrean(action, body, await kirim({ action, token, ...body }));
+    } catch (e) { if (!(e instanceof TanpaSinyal)) throw e; return gabungAntrean(action, body, []); }
+  }
   const kunci = kunciCache(action, body);
   let data;
   try {
@@ -260,10 +268,13 @@ async function gabungAntrean(action, body, data) {
   const antre = (await antreanSaya()).filter(a => !a.galat);
   if (action === 'list') {
     let rows = [...data];
+    const daftar = body.tabel === 'Kunjungan' ? await db('cache', 'readonly', s => s.get(kunciCache('list', { tabel: 'Pekerja' }))) || [] : [];
     for (const a of antre.filter(a => a.body.tabel === body.tabel)) {
       if (a.action === 'hapus') rows = rows.filter(r => r.id !== a.body.id);
       if (a.action === 'simpan') {
         const i = rows.findIndex(r => r.id === a.body.data.id);
+        const p = daftar.find(x => x.nik === a.body.data.nik);
+        if (p) Object.assign(a.body.data, { nama: p.nama, departemen: p.departemen });
         if (i < 0) rows.push({ ...a.body.data, _antre: true }); else rows[i] = { ...rows[i], ...a.body.data, _antre: true };
       }
     }
@@ -388,7 +399,7 @@ async function siapkanOffline() {
   sudahSiap = user.username;
   try {
     const menu = menuSaya();
-    const tabel = [...new Set(menu.map(k => HALAMAN[k].tabel).filter(t => t && t !== 'Users'))];
+    const tabel = [...new Set(menu.map(k => HALAMAN[k].tabel).filter(t => t && !['Users', 'Kunjungan'].includes(t)))];
     for (const t of tabel) await api('list', { tabel: t });
     if (menu.includes('fatigue')) await api('fatigueList');
     if (menu.includes('dashboard')) await api('dashboard');
@@ -436,6 +447,10 @@ const F = {
   Kegiatan: [['program_id', 'Program', 'program', , 1], ['tanggal', 'Tanggal', 'date', , 1], ['materi', 'Materi / kegiatan', 'textarea', , 1], ['jumlah_peserta', 'Jumlah peserta', 'number'], ['hasil', 'Hasil', 'textarea'], ['bukti_url', 'Link bukti (foto/daftar hadir di Drive)', 'url']],
   Inspeksi: [['tanggal', 'Tanggal', 'date', , 1], ['departemen', 'Departemen'], ['lokasi', 'Lokasi', , , 1], ['parameter', 'Parameter', 'saran', ['Kebisingan', 'Debu respirabel', 'Iklim kerja (ISBB)', 'Pencahayaan', 'Getaran', 'Kualitas air', 'Sanitasi'], 1],
     ['hasil', 'Hasil ukur (angka)', 'number', , 1], ['satuan', 'Satuan'], ['batas_min', 'Batas minimum (NAB/standar)', 'number'], ['batas_maks', 'Batas maksimum (NAB/standar)', 'number'], ['tindakan', 'Tindakan', 'textarea'], ['petugas', 'Petugas']],
+  Kunjungan: [['nik', 'Nama pekerja', 'pekerja', , 1], ['tanggal', 'Tanggal', 'date', , 1], ['jam', 'Jam', 'time', , 1], ['keluhan', 'Keluhan', 'textarea', , 1],
+    ['tekanan_darah', 'Tekanan darah (mmHg)'], ['nadi', 'Nadi (x/menit)'], ['pernafasan', 'Pernafasan (x/menit)'], ['suhu', 'Suhu (°C)'], ['spo2', 'SpO2 (%)'],
+    ['diagnosa', 'Diagnosa', 'textarea'], ['obat', 'Obat yang diberikan (nama, dosis, jumlah)', 'textarea'],
+    ['tindakan', 'Tindak lanjut', 'select', ['Kembali bekerja', 'Istirahat di klinik', 'Dipulangkan', 'Dirujuk']], ['petugas', 'Petugas pemeriksa']],
   Users: [['username', 'Username', , , 1], ['nama', 'Nama', , , 1], ['role', 'Role', 'select', ['ADMIN', 'PETUGAS_KESEHATAN', 'DOKTER', 'HSE_OFFICER', 'HSE_SUPT', 'DEPT_HEAD', 'HRGA', 'MANAGEMENT', 'PEKERJA', 'PENGAWAS'], 1],
     ['departemen', 'Departemen (wajib untuk Dept Head & Pengawas)'], ['nik', 'NIK karyawan (wajib untuk Pekerja)'], ['aktif', 'Aktif', 'select', YA], ['password_baru', 'Password sementara (isi untuk reset)', 'password']]
 };
@@ -455,11 +470,13 @@ const HALAMAN = {
   kegiatan: { judul: 'Realisasi Kegiatan', induk: 'program', tabel: 'Kegiatan', baca: [...HSE, 'DEPT_HEAD'], tulis: TULIS_HSE, kolom: ['tanggal', 'program_id', 'materi', 'jumlah_peserta', 'hasil', 'bukti_url'] },
   inspeksi: { pendek: 'Inspeksi', judul: 'Health Inspection & Monitoring', tabel: 'Inspeksi', baca: HSE, tulis: TULIS_HSE, kolom: ['tanggal', 'lokasi', 'parameter', 'hasil', 'satuan', 'batas_min', 'batas_maks', 'kesimpulan', 'tindakan'] },
   fatigue: { pendek: 'Fatigue', judul: 'Fatigue Check', baca: ['PETUGAS_KESEHATAN', 'DOKTER', 'HSE_OFFICER', 'HSE_SUPT', 'DEPT_HEAD', 'PENGAWAS'] },
+  kunjungan: { pendek: 'Klinik', judul: 'Kunjungan Klinik P3K', tabel: 'Kunjungan', baca: MED, tulis: MED, kolom: ['tanggal', 'jam', 'nama', 'departemen', 'keluhan', 'diagnosa', 'obat', 'tindakan', 'petugas'] },
+  raport: { pendek: 'Raport', judul: 'Raport Kesehatan', baca: MED },
   laporan: { pendek: 'Laporan', judul: 'Health Report', baca: [...HSE, 'DEPT_HEAD', 'MANAGEMENT'] },
   pekerja: { pendek: 'Pekerja', judul: 'Data Pekerja', tabel: 'Pekerja', baca: ['ADMIN', 'HRGA', ...HSE], tulis: ['ADMIN', 'HRGA', 'DOKTER', 'PETUGAS_KESEHATAN', 'HSE_OFFICER'], kolom: ['nik', 'nama', 'departemen', 'jabatan', 'lokasi', 'tanggal_masuk', 'aktif'] },
   pengguna: { pendek: 'Akun', judul: 'Pengguna', tabel: 'Users', baca: ['ADMIN'], tulis: ['ADMIN'], kolom: ['username', 'nama', 'role', 'departemen', 'nik', 'aktif'] }
 };
-const IKON = {"fatigue": "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "dashboard": "M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z", "hra": "M12 3 2 21h20zM12 10v5M12 18v.5", "mcu": "M6 3v6a5 5 0 0 0 10 0V3M11 14v2a5 5 0 0 0 10 0v-2M21 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4", "followup": "M4 12a8 8 0 1 0 3-6M4 4v5h5M12 8v5l3 2", "program": "M12 21S3 15 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.500C21 15 12 21 12 21z", "kegiatan": "M9 4h6v3H9zM6 5H4v16h16V5h-2M8 14l3 3 5-6", "inspeksi": "M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM15 15l6 6", "laporan": "M6 3h9l4 4v14H6zM9 12h7M9 16h7", "pekerja": "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0", "pengguna": "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"};
+const IKON = {"kunjungan": "M5 4h14v16H5zM12 8v8M8 12h8", "raport": "M6 3h12v18H6zM9 8h6M9 12h6M9 16l2 2 4-4", "fatigue": "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "dashboard": "M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z", "hra": "M12 3 2 21h20zM12 10v5M12 18v.5", "mcu": "M6 3v6a5 5 0 0 0 10 0V3M11 14v2a5 5 0 0 0 10 0v-2M21 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4", "followup": "M4 12a8 8 0 1 0 3-6M4 4v5h5M12 8v5l3 2", "program": "M12 21S3 15 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.500C21 15 12 21 12 21z", "kegiatan": "M9 4h6v3H9zM6 5H4v16h16V5h-2M8 14l3 3 5-6", "inspeksi": "M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM15 15l6 6", "laporan": "M6 3h9l4 4v14H6zM9 12h7M9 16h7", "pekerja": "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0", "pengguna": "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"};
 const ikon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IKON[k]}"/></svg>`;
 const menuSaya = () => Object.keys(HALAMAN).filter(k => HALAMAN[k].baca.includes(user.role));
 const labelKolom = (tabel, k) => (F[tabel]?.find(f => f[0] === k)?.[1] || k.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())).replace(/ \(.*\)/, '');
@@ -514,7 +531,7 @@ async function formAntrean() {
   const a = await antreanSaya();
   const nama = { simpan: 'Simpan', hapus: 'Hapus', fatigueSimpan: 'Fatigue check', fatigueHapus: 'Hapus fatigue', fotoSimpan: 'Foto pekerja' };
   dialog(`<h3>Data di HP yang belum terkirim</h3>${a.map(x => `<div class="kartu antri" data-urut="${x.urut}"><b>${esc(nama[x.action])} ${esc(x.body.tabel || '')}</b> <span class="redup">${esc(x.waktu)}</span>
-      <div class="redup">${esc(Object.values(x.body.data && typeof x.body.data === 'object' ? x.body.data : x.body.header || {}).filter(Boolean).slice(1, 6).join(' · ') || x.body.nik || '')}</div>
+      <div class="redup">${esc(x.body.tabel === 'Kunjungan' ? x.body.data?.nama || x.body.data?.nik || '' : Object.values(x.body.data && typeof x.body.data === 'object' ? x.body.data : x.body.header || {}).filter(Boolean).slice(1, 6).join(' · ') || x.body.nik || '')}</div>
       ${x.galat ? `<div class="teks-merah">Ditolak server: ${esc(x.galat)}</div><button type="button" class="kecil" data-a="ulang">Kirim ulang</button> <button type="button" class="kecil bahaya" data-a="buang">Buang</button>` : ''}</div>`).join('') || '<p>Semua data sudah terkirim.</p>'}
     <p><button type="button" data-a="kirim">Kirim sekarang</button></p>`, null);
   $('#modal form').onclick = coba(async e => {
@@ -537,7 +554,7 @@ function mulai() {
   if (user.wajib_ganti) { $('#app').innerHTML = ''; return formSandi(true); }
   const menu = menuSaya(), utama = menu.filter(k => !HALAMAN[k].induk);
   if (!menu.includes(halaman)) halaman = menu[0];
-  const bawah = ['dashboard', 'fatigue', 'mcu', 'pekerja', 'program', 'pengguna'].filter(k => utama.includes(k)).slice(0, 4);
+  const bawah = ['dashboard', 'kunjungan', 'fatigue', 'mcu', 'pekerja', 'program', 'pengguna'].filter(k => utama.includes(k)).slice(0, 4);
   $('#app').innerHTML = `<div class="tata"><nav><div class="logo"><i>+</i><div><div class="merek">SIMS Health</div><div class="versi">${esc(user.role.replace(/_/g, ' '))} · v${esc(CONFIG.APP_VERSION)}</div></div></div>
     ${utama.map(k => `<a href="#${k}">${ikon(k)}${esc(HALAMAN[k].judul)}</a>`).join('')}
     <a href="#" id="sandi">Ganti password</a><a href="#" id="keluar">Keluar (${esc(user.nama)})</a></nav>
@@ -570,7 +587,7 @@ const tampil = coba(async () => {
   const nomor = ++urutanTampil;
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('aktif', a.getAttribute('href') === '#' + (HALAMAN[k].induk || k)));
   $('main').innerHTML = '<p class="redup">Memuat…</p>';
-  const gambar = await (k === 'dashboard' ? dashboard() : k === 'laporan' ? laporan() : k === 'fatigue' ? halamanFatigue() : halamanTabel(k));
+  const gambar = await (k === 'dashboard' ? dashboard() : k === 'laporan' ? laporan() : k === 'fatigue' ? halamanFatigue() : k === 'raport' ? halamanRaport() : halamanTabel(k));
   if (user && nomor === urutanTampil) gambar(); // abaikan jawaban halaman yang sudah ditinggalkan
 });
 
@@ -629,20 +646,20 @@ async function halamanTabel(kunci) {
     const kolom = h.kolom.filter(k => !h.sembunyi?.includes(k));
     const medis = tabel === 'MCU' && MED.includes(user.role);
     $('main').innerHTML = `<div class="kepala"><h1>${esc(h.judul)}</h1><div class="aksi">
-      <input class="cari" type="search" placeholder="Cari…" aria-label="Cari">
+      <input class="cari" type="search" placeholder="Cari nama…" aria-label="Cari">
       ${tulis ? '<button data-a="baru">+ Tambah</button>' : ''}
       ${tabel === 'MCU' && ['PETUGAS_KESEHATAN', 'HRGA'].includes(user.role) ? '<button class="luar" data-a="jadwal">Buat jadwal otomatis</button>' : ''}
       ${tabel === 'Program' ? '<button class="luar" data-a="ke-kegiatan">Realisasi kegiatan</button>' : ''}
       ${tabel === 'Kegiatan' ? '<button class="luar" data-a="ke-program">← Program</button>' : ''}
-      <button class="luar" data-a="csv">Unduh CSV</button></div></div>
-      <div class="tabel"><table><thead><tr>${['MCU', 'Pekerja'].includes(tabel) ? '<th>Foto</th>' : ''}${kolom.map(k => `<th>${esc(labelKolom(tabel, k))}</th>`).join('')}<th class="tombol-baris"></th></tr></thead><tbody></tbody></table></div>
+      ${tabel === 'Kunjungan' ? '' : '<button class="luar" data-a="csv">Unduh CSV</button>'}</div></div>
+      <div class="tabel"><table><thead><tr>${['MCU', 'Pekerja', 'Kunjungan'].includes(tabel) ? '<th>Foto</th>' : ''}${kolom.map(k => `<th>${esc(labelKolom(tabel, k))}</th>`).join('')}<th class="tombol-baris"></th></tr></thead><tbody></tbody></table></div>
       <p class="redup"></p>`;
     let tersaring = rows;
     const isi = () => {
       const q = $('.cari').value.toLowerCase();
       tersaring = rows.filter(r => !q || kolom.some(k => String(peta[r[k]] || r[k]).toLowerCase().includes(q)));
-      $('tbody').innerHTML = tersaring.slice().reverse().slice(0, 500).map(r => `<tr class="${kelasBaris(tabel, r)}" data-id="${esc(r.id)}">
-        ${['MCU', 'Pekerja'].includes(tabel) ? `<td>${imgFoto(r.nik)}</td>` : ''}${kolom.map(k => `<td class="${['uraian', 'materi', 'hasil', 'pembatasan', 'tindakan', 'catatan_review', 'aktivitas'].includes(k) ? 'panjang' : ''}">${isiSel(tabel, k, r[k], peta)}</td>`).join('')}
+      $('tbody').innerHTML = (tabel === 'Kunjungan' ? urutTanggal(tersaring, 'tanggal') : tersaring.slice().reverse()).slice(0, 500).map(r => `<tr class="${kelasBaris(tabel, r)}" data-id="${esc(r.id)}">
+        ${['MCU', 'Pekerja', 'Kunjungan'].includes(tabel) ? `<td>${imgFoto(r.nik)}</td>` : ''}${kolom.map(k => `<td class="${['uraian', 'materi', 'hasil', 'keluhan', 'diagnosa', 'obat', 'pembatasan', 'tindakan', 'catatan_review', 'aktivitas'].includes(k) ? 'panjang' : ''}">${isiSel(tabel, k, r[k], peta)}</td>`).join('')}
         <td class="tombol-baris">
         ${tabel === 'HRA' ? LANGKAH.filter(l => l[2] === r.status && l[3].includes(user.role)).map(l => `<button class="kecil" data-a="${l[0]}">${l[1]}</button> `).join('') : ''}
         ${tabel === 'HRA' && r.status === 'Disetujui' && TULIS_HSE.includes(user.role) ? '<button class="kecil" data-a="program">Buat program</button> ' : ''}
@@ -657,7 +674,7 @@ async function halamanTabel(kunci) {
     const aksi = coba(async e => {
       const b = e.target.closest('button[data-a]'); if (!b) return;
       const a = b.dataset.a, r = rows.find(x => x.id === b.closest('tr')?.dataset.id);
-      if (a === 'baru') return formData(tabel, {});
+      if (a === 'baru') return formData(tabel, tabel === 'Kunjungan' ? { tanggal: hariLokal(), jam: jamKini(), petugas: user.nama } : {});
       if (a.startsWith('ke-')) { halaman = a.slice(3); return tampil(); }
       if (a === 'program') return formData('Program', { hra_nomor: r.nomor, departemen: r.departemen, sasaran: r.jabatan, tujuan: 'Mengendalikan risiko ' + r.bahaya });
       if (a === 'ubah') return formData(tabel, r);
@@ -738,7 +755,7 @@ async function formData(tabel, r) {
   dialog(`<h3>${r.id ? 'Revisi' : 'Tambah'} data</h3>
     ${draf ? '<p class="ingat">Draf yang belum disimpan dipulihkan. <button type="button" class="kecil luar" id="buang">Buang draf</button></p>' : ''}
     ${tabel === 'HRA' && r.status && r.status !== 'Draft' ? '<p class="ingat">Revisi akan mengembalikan status ke Draft dan perlu disetujui ulang.</p>' : ''}
-    <div class="medan">${tabel === 'Pekerja' ? PILIH_FOTO : ''}${tabel === 'MCU' ? `<div class="penuh">${imgFoto(r.nik || '', 'foto besar')}</div>` : ''}${medan}</div>`,
+    <div class="medan">${tabel === 'Pekerja' ? PILIH_FOTO : ''}${['MCU', 'Kunjungan'].includes(tabel) ? `<div class="penuh">${imgFoto(r.nik || '', 'foto besar')}</div>` : ''}${medan}</div>`,
   async d => {
     const hasil = await api('simpan', { tabel, data: { ...d, id: r.id }, versi: r.diubah_pada });
     if (ambilFoto?.()) await simpanFoto(hasil.nik, ambilFoto());
@@ -746,7 +763,7 @@ async function formData(tabel, r) {
     tampil(); return antreanJumlah ? 'Tersimpan di HP, dikirim otomatis saat ada sinyal.' : 'Tersimpan';
   });
   const ambilFoto = tabel === 'Pekerja' ? pasangFoto(r.nik) : null;
-  if (tabel === 'MCU') {
+  if (['MCU', 'Kunjungan'].includes(tabel)) {
     const sel = $('#modal [name=nik]'), img = $('#modal img[data-nik]');
     sel.onchange = () => { img.dataset.nik = sel.value; img.src = AVATAR; coba(muatFoto)($('#modal')); };
     coba(muatFoto)($('#modal'));
@@ -2379,6 +2396,164 @@ function wordRekap(rows, [nama, dari, sampai, dept, shift, urut]) {
     wP(`Periode: ${dari || '-'} s.d. ${sampai || '-'}   |   Departemen: ${dept || 'Semua'}   |   Shift: ${shift || 'Semua'}   |   Nama/ID: ${nama || 'Semua'}   |   Urut: ${urut}`, { ukuran: 18, tebal: 1, warna: TEAL }) +
     wP(`Total ${rows.length} pemeriksaan  ·  Fit ${hitung('Fit')}  ·  Perlu perhatian ${hitung('Perlu perhatian')}  ·  Unfit ${hitung('Unfit')}`, { ukuran: 18 }) + wP(' ') + wData(rows, true) + KET() +
     wP('Tanda tangan persetujuan (QR) ada pada Form Word tiap nomor pemeriksaan.', { ukuran: 14 }));
+}
+
+/* ---------- PDF sederhana (tanpa pustaka luar) ---------- */
+const ukurKanvas = document.createElement('canvas').getContext('2d');
+const lebarTeks = (t, u, tebal) => { ukurKanvas.font = `${tebal ? 'bold ' : ''}100px Helvetica, Arial, sans-serif`; return ukurKanvas.measureText(t).width * u / 100; };
+const latin = v => String(v ?? '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/₂/g, '2').replace(/[^\x20-\x7e\xa0-\xff\n]/g, '?');
+function bungkus(teks, lebar, u, tebal) {
+  const hasil = [];
+  for (const paragraf of latin(teks).split('\n')) {
+    let baris = '';
+    for (let kata of paragraf.split(' ')) {
+      const coba2 = baris ? baris + ' ' + kata : kata;
+      if (lebarTeks(coba2, u, tebal) <= lebar) { baris = coba2; continue; }
+      if (baris) hasil.push(baris);
+      while (lebarTeks(kata, u, tebal) > lebar && kata.length > 1) { // kata sangat panjang dipotong
+        let n = kata.length - 1; while (n > 1 && lebarTeks(kata.slice(0, n), u, tebal) > lebar) n--;
+        hasil.push(kata.slice(0, n)); kata = kata.slice(n);
+      }
+      baris = kata;
+    }
+    hasil.push(baris);
+  }
+  return hasil;
+}
+const rgb = h => [0, 2, 4].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)).join(' ');
+function buatPdfBaru() {
+  const L = 595, T = 842, M = 36, halaman = [];
+  let isi, y;
+  const halamanBaru = () => { isi = []; halaman.push(isi); y = T - M; };
+  const kotak = (x, yy, w, h, warna) => isi.push(`${rgb(warna)} rg ${x} ${yy} ${w} ${h} re f`);
+  const garis = (x, yy, w, h) => isi.push(`${rgb('9CC7CB')} RG 0.5 w ${x} ${yy} ${w} ${h} re S`);
+  const tulis = (t, x, yy, u = 9, tebal = false, warna = '000000') => isi.push(`BT /F${tebal ? 2 : 1} ${u} Tf ${rgb(warna)} rg ${x} ${yy} Td (${latin(t).replace(/[\\()]/g, '\\$&')}) Tj ET`);
+  const pastikan = h => { if (y - h < M + 20) { halamanBaru(); return true; } return false; };
+  const baris = (lebar, sel, o = {}) => {
+    const u = o.u || 8, pecah = sel.map((t, i) => bungkus(t, lebar[i] - 8, u, o.tebal));
+    const jumlah = Math.max(...pecah.map(p => p.length));
+    let mulai = 0;
+    // baris yang lebih tinggi dari satu halaman diteruskan di halaman berikutnya
+    while (mulai < jumlah) {
+      let muat = Math.floor((y - M - 26) / (u + 2));
+      if (muat < Math.min(jumlah - mulai, 4)) { halamanBaru(); if (o.ulang) o.ulang(); muat = Math.floor((y - M - 26) / (u + 2)); }
+      const n = Math.min(muat, jumlah - mulai), h = n * (u + 2) + 6;
+      let x = M;
+      lebar.forEach((w, i) => {
+        if (o.latar) kotak(x, y - h, w, h, o.latar);
+        garis(x, y - h, w, h);
+        pecah[i].slice(mulai, mulai + n).forEach((t, k) => tulis(t, x + 4, y - u - 2 - k * (u + 2), u, o.tebal, o.warna));
+        x += w;
+      });
+      y -= h; mulai += n;
+    }
+  };
+  const tabel = (judul, lebar, kepala, data) => {
+    pastikan(70); y -= 14;
+    tulis(judul, M, y - 4, 11, true, TEAL); y -= 12;
+    const kepalaTabel = () => baris(lebar, kepala, { latar: TEAL, warna: 'FFFFFF', tebal: true });
+    kepalaTabel();
+    if (!data.length) baris([lebar.reduce((a, b) => a + b, 0)], ['Belum ada data']);
+    data.forEach((d, n) => baris(lebar, d, { latar: n % 2 ? TEAL_MUDA : '', ulang: kepalaTabel }));
+  };
+  halamanBaru();
+  return {
+    L, T, M, tulis, kotak, tabel, baris, get y() { return y; }, set y(v) { y = v; },
+    gambar: (x, yy, w, h) => isi.push(`q ${w} 0 0 ${h} ${x} ${yy} cm /Foto Do Q`),
+    hasil(foto) {
+      halaman.forEach((p, i) => { isi = p; tulis('RAHASIA MEDIS - hanya untuk pekerja yang bersangkutan dan tenaga medis berwenang', M, 22, 7, false, '808080'); tulis(`Halaman ${i + 1} / ${halaman.length}`, L - M - 60, 22, 7, false, '808080'); });
+      const latin1 = s => Uint8Array.from(s, c => c.charCodeAt(0) & 255);
+      const obj = []; // nomor objek = indeks + 1
+      const tambah = (...bagian) => { obj.push(bagian.map(b => typeof b === 'string' ? latin1(b) : b)); return obj.length; };
+      tambah('<< /Type /Catalog /Pages 2 0 R >>');
+      tambah(''); // daftar halaman diisi belakangan
+      const f1 = tambah('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+      const f2 = tambah('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+      const img = foto ? tambah(`<< /Type /XObject /Subtype /Image /Width ${foto.w} /Height ${foto.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${foto.byte.length} >>\nstream\n`, foto.byte, '\nendstream') : null;
+      const anak = halaman.map(p => {
+        const s = p.join('\n'), k = tambah(`<< /Length ${s.length} >>\nstream\n${s}\nendstream`);
+        return tambah(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${L} ${T}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >>${img ? ` /XObject << /Foto ${img} 0 R >>` : ''} >> /Contents ${k} 0 R >>`);
+      });
+      obj[1] = [latin1(`<< /Type /Pages /Kids [${anak.map(n => n + ' 0 R').join(' ')}] /Count ${anak.length} >>`)];
+      const keluar = [latin1('%PDF-1.4\n')], posisi = [];
+      let n = keluar[0].length;
+      const dorong = b => { keluar.push(b); n += b.length; };
+      obj.forEach((b, i) => { posisi.push(n); dorong(latin1(`${i + 1} 0 obj\n`)); b.forEach(dorong); dorong(latin1('\nendobj\n')); });
+      const xref = n;
+      dorong(latin1(`xref\n0 ${obj.length + 1}\n0000000000 65535 f \n${posisi.map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${obj.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`));
+      return new Blob(keluar, { type: 'application/pdf' });
+    }
+  };
+}
+
+/* ---------- Raport Kesehatan ---------- */
+const urutTanggal = (a, k) => [...a].sort((x, y) => String(y[k]).localeCompare(String(x[k])));
+const gabung = (...a) => a.filter(Boolean).join('\n');
+const vital = r => [r.tekanan_darah && 'TD ' + r.tekanan_darah, r.nadi && 'Nadi ' + r.nadi, r.pernafasan && 'RR ' + r.pernafasan, r.suhu && 'Suhu ' + r.suhu, r.spo2 && 'SpO2 ' + r.spo2].filter(Boolean).join('\n');
+function bagianRaport(r) {
+  return [
+    ['A. Medical Surveillance (MCU)', [62, 58, 62, 80, 261], ['Tanggal', 'Jenis', 'Status', 'Kelayakan', 'Hasil / catatan medis'],
+      urutTanggal(r.mcu, 'tgl_jadwal').map(m => [m.tgl_periksa || m.tgl_jadwal, m.jenis, m.status, m.kelayakan,
+        gabung(m.pembatasan && 'Pembatasan: ' + m.pembatasan, m.diagnosis && 'Diagnosa: ' + m.diagnosis, m.hasil_lab && 'Lab: ' + m.hasil_lab, m.catatan && 'Catatan: ' + m.catatan, m.tgl_berikutnya && 'MCU berikutnya: ' + m.tgl_berikutnya)])],
+    ['B. Medical Follow Up', [62, 110, 221, 68, 62], ['Jatuh tempo', 'Jenis', 'Uraian', 'PIC', 'Status'],
+      urutTanggal(r.tindak_lanjut, 'jatuh_tempo').map(t => [t.jatuh_tempo, t.jenis, t.uraian, t.pic, t.status])],
+    ['C. Fatigue Check', [62, 40, 50, 80, 90, 201], ['Tanggal', 'Shift', 'Jam tidur', 'Hasil', 'Tanda vital', 'Catatan'],
+      urutTanggal(r.fatigue, 'tanggal').map(f => [f.tanggal, f.shift, f.jam_tidur, f.hasil, vital(f), f.catatan])],
+    ['D. Kunjungan Klinik P3K', [62, 100, 80, 90, 110, 81], ['Tanggal / jam', 'Keluhan', 'Tanda vital', 'Diagnosa', 'Obat diberikan', 'Tindakan'],
+      urutTanggal(r.kunjungan, 'tanggal').map(k => [gabung(k.tanggal, k.jam), k.keluhan, vital(k), k.diagnosa, k.obat, gabung(k.tindakan, k.petugas && '(' + k.petugas + ')')])]
+  ];
+}
+async function fotoPdf(data) {
+  if (!data) return null;
+  const img = new Image();
+  await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = data; });
+  return { w: img.naturalWidth, h: img.naturalHeight, byte: Uint8Array.from(atob(data.split(',')[1]), c => c.charCodeAt(0)) };
+}
+async function pdfRaport(r) {
+  const d = buatPdfBaru(), p = r.pekerja, M = d.M, foto = await fotoPdf(r.foto).catch(() => null);
+  d.kotak(M, d.y - 46, d.L - 2 * M, 46, TEAL);
+  d.tulis('RAPORT KESEHATAN PEKERJA', M + 12, d.y - 22, 16, true, 'FFFFFF');
+  d.tulis(`SIMS Health · dicetak ${hariLokal()} oleh ${user.nama}`, M + 12, d.y - 38, 8, false, 'FFFFFF');
+  d.y -= 58;
+  const atas = d.y;
+  const identitas = [['Nama', p.nama], ['NIK / ID', p.nik], ['Departemen', p.departemen], ['Jabatan', p.jabatan], ['Lokasi kerja', p.lokasi], ['Tanggal masuk', p.tanggal_masuk]];
+  identitas.forEach(x => d.baris([100, 320], x, { u: 9 }));
+  if (foto) { const skala = Math.min(92 / foto.w, 110 / foto.h); d.gambar(d.L - M - foto.w * skala, atas - foto.h * skala, foto.w * skala, foto.h * skala); }
+  d.y = Math.min(d.y, atas - 114);
+  const mcu = urutTanggal(r.mcu.filter(m => m.status === 'Selesai'), 'tgl_periksa')[0];
+  d.baris([140, 140, 120, 123], ['Kelayakan kerja terakhir', 'Fatigue (Unfit / total)', 'Kunjungan klinik', 'Tindak lanjut terbuka'], { latar: TEAL_MUDA, tebal: true });
+  d.baris([140, 140, 120, 123], [mcu?.kelayakan || '-', `${r.fatigue.filter(f => f.hasil === 'Unfit').length} / ${r.fatigue.length}`, String(r.kunjungan.length), String(r.tindak_lanjut.filter(t => t.status !== 'Selesai').length)], { u: 10 });
+  bagianRaport(r).forEach(b => d.tabel(...b));
+  return d.hasil(foto);
+}
+const namaBerkas = p => `Raport Kesehatan ${p.nama} ${p.nik}`.replace(/[^\p{L}\p{N} ._-]/gu, '').trim() + '.pdf';
+
+async function halamanRaport() {
+  const pekerja = (await api('list', { tabel: 'Pekerja' })).slice().sort((a, b) => a.nama.localeCompare(b.nama));
+  return () => {
+    const dept = [...new Set(pekerja.map(p => p.departemen))].sort();
+    $('main').innerHTML = `<div class="kepala"><h1>Raport Kesehatan</h1></div>
+      <div class="kartu saring"><label>Cari nama / ID<input id="r-cari" type="search"></label><label>Departemen<select id="r-dept"><option value="">Semua</option>${dept.map(x => `<option>${esc(x)}</option>`).join('')}</select></label></div>
+      <div class="tabel"><table><thead><tr><th>Foto</th><th>Nama</th><th>ID</th><th>Departemen</th><th>Jabatan</th><th></th></tr></thead><tbody></tbody></table></div>`;
+    const isi = () => {
+      const q = $('#r-cari').value.toLowerCase(), dp = $('#r-dept').value;
+      const rows = pekerja.filter(p => (!dp || p.departemen === dp) && (p.nama + ' ' + p.nik).toLowerCase().includes(q)).slice(0, 100);
+      $('tbody').innerHTML = rows.map(p => `<tr data-nik="${esc(p.nik)}"><td>${imgFoto(p.nik)}</td><td>${esc(p.nama)}</td><td>${esc(p.nik)}</td><td>${esc(p.departemen)}</td><td>${esc(p.jabatan)}</td><td><button class="kecil luar" data-a="lihat">Lihat</button> <button class="kecil" data-a="pdf">⬇ PDF</button></td></tr>`).join('') || '<tr><td colspan="6" class="redup">Tidak ada pekerja</td></tr>';
+      coba(muatFoto)($('tbody'));
+    };
+    isi(); $('.saring').oninput = isi;
+    $('.tabel').onclick = coba(async e => {
+      const b = e.target.closest('button[data-a]'); if (!b) return;
+      b.disabled = true;
+      try {
+        const r = await api('raport', { nik: b.closest('tr').dataset.nik });
+        if (b.dataset.a === 'pdf') return unduh(await pdfRaport(r), namaBerkas(r.pekerja));
+        dialog(`<div class="profil">${imgFoto(r.pekerja.nik, 'foto besar')}<div><h3>${esc(r.pekerja.nama)}</h3><div class="redup">${esc(r.pekerja.nik)} · ${esc(r.pekerja.departemen)} · ${esc(r.pekerja.jabatan)}</div></div></div>
+          ${bagianRaport(r).map(([judul, , kepala, data]) => `<h3>${judul}</h3><div class="tabel"><table><thead><tr>${kepala.map(k => `<th>${k}</th>`).join('')}</tr></thead><tbody>${data.map(x => `<tr>${x.map(c => `<td class="bungkus">${esc(c)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${kepala.length}" class="redup">Belum ada data</td></tr>`}</tbody></table></div><br>`).join('')}`, null);
+        coba(muatFoto)($('#modal'));
+      } finally { b.disabled = false; }
+    });
+  };
 }
 
 /* ---------- Verifikasi QR (tanpa login) ---------- */
