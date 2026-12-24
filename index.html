@@ -90,7 +90,7 @@ main>.kepala{background:linear-gradient(100deg,#fff 50%,#d5f3ee);border:1px soli
 // Jika dibuka dari Apps Script, biarkan apa adanya.
 window.CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycby_ZQzzWTQxKAF-s1sJNBwj475nJ-ROfkT-YabJCehbqubjI3iiCK0UN2nOWwTsFqEK/exec',
-  APP_VERSION: '0.3.1-dev'
+  APP_VERSION: '0.4.0-dev'
 };
 </script>
 <!-- config.js (opsional) menyimpan URL agar tidak hilang saat index.html diperbarui -->
@@ -150,19 +150,19 @@ const F = {
   Pekerja: [['nik', 'NIK karyawan', , , 1], ['nama', 'Nama', , , 1], ['departemen', 'Departemen', , , 1], ['jabatan', 'Jabatan', , , 1], ['lokasi', 'Lokasi kerja'], ['tanggal_masuk', 'Tanggal masuk', 'date'], ['aktif', 'Aktif', 'select', YA]],
   HRA: [['departemen', 'Departemen', , , 1], ['jabatan', 'Jabatan', , , 1], ['aktivitas', 'Aktivitas', , , 1], ['lokasi', 'Lokasi kerja (pit, workshop, plant…)'],
     ['kategori', 'Kategori bahaya', 'select', KATEGORI, 1], ['bahaya', 'Faktor bahaya', , , 1], ['sumber', 'Sumber paparan'], ['dampak', 'Dampak kesehatan'],
-    ['durasi', 'Durasi paparan'], ['frekuensi', 'Frekuensi paparan'], ['jumlah_terpapar', 'Jumlah pekerja terpapar', 'number'], ['pengendalian_ada', 'Pengendalian yang ada', 'textarea'],
+    ['durasi', 'Durasi paparan'], ['frekuensi', 'Frekuensi paparan'], ['jumlah_terpapar', 'Jumlah pekerja terpapar', 'number'], ['intensitas', 'Intensitas paparan'], ['pengendalian_ada', 'Pengendalian yang ada', 'textarea'],
     ['l_awal', 'Kemungkinan awal (1-5)', 'select', SKALA, 1], ['s_awal', 'Keparahan awal (1-5)', 'select', SKALA, 1],
     ['hirarki', 'Hierarki pengendalian', 'select', ['Eliminasi', 'Substitusi', 'Rekayasa teknik', 'Administratif', 'APD']], ['rekomendasi', 'Rekomendasi', 'textarea'],
-    ['l_sisa', 'Kemungkinan sisa (1-5)', 'select', SKALA], ['s_sisa', 'Keparahan sisa (1-5)', 'select', SKALA], ['tgl_review_ulang', 'Tanggal tinjau ulang', 'date']],
+    ['l_sisa', 'Kemungkinan sisa (1-5)', 'select', SKALA], ['s_sisa', 'Keparahan sisa (1-5)', 'select', SKALA], ['pemeriksaan_mcu', 'Pemeriksaan MCU yang dibutuhkan (mis. audiometri)'], ['monitoring', 'Monitoring dan evaluasi', 'textarea'], ['tgl_review_ulang', 'Tanggal tinjau ulang', 'date']],
   MCU: [['nik', 'Pekerja', 'pekerja', , 1], ['jenis', 'Jenis pemeriksaan', 'select', ['Awal', 'Berkala', 'Khusus', 'Setelah sakit', 'Akhir'], 1], ['tgl_jadwal', 'Tanggal jadwal', 'date', , 1],
     ['tgl_periksa', 'Tanggal diperiksa', 'date'], ['faskes', 'Dokter / faskes'], ['status', 'Status', 'select', ['Terjadwal', 'Selesai', 'Batal']],
     ['kelayakan', 'Kelayakan kerja (diisi dokter)', 'select', ['Fit', 'Fit dengan catatan', 'Unfit sementara', 'Unfit']],
-    ['pembatasan', 'Pembatasan kerja (tanpa diagnosis!)', 'textarea'], ['tgl_berikutnya', 'MCU berikutnya (diisi dokter)', 'date']],
+    ['pembatasan', 'Pembatasan kerja (tanpa diagnosis!)', 'textarea'], ['tgl_berikutnya', 'MCU berikutnya (diisi dokter)', 'date'], ['pemeriksaan', 'Pemeriksaan sesuai HRA (terisi otomatis)', 'textarea']],
   TindakLanjut: [['nik', 'Pekerja', 'pekerja', , 1], ['jenis', 'Jenis', 'select', ['Pemeriksaan lanjutan', 'Rujukan', 'Pengendalian paparan', 'Penyesuaian pekerjaan'], 1],
     ['uraian', 'Uraian administratif (jangan tulis diagnosis)', 'textarea', , 1], ['pic', 'PIC'], ['jatuh_tempo', 'Jatuh tempo', 'date', , 1], ['status', 'Status', 'select', ['Terbuka', 'Proses', 'Selesai']]],
   Program: [['nama', 'Nama program', 'saran', ['Pengendalian kelelahan kerja', 'Pengendalian tekanan panas', 'Pengendalian kebisingan', 'Pengendalian debu dan gangguan pernapasan', 'Program ergonomi kerja', 'Promosi perilaku hidup bersih dan sehat', 'Pencegahan penyakit menular', 'Pengendalian penyakit akibat kerja', 'Program gizi dan hidrasi', 'Kesehatan mental dan psikososial', 'Pertolongan pertama dan kesiapsiagaan medis', 'Sanitasi dan higiene industri'], 1],
     ['departemen', 'Departemen (kosong = semua)'], ['tujuan', 'Tujuan', 'textarea'], ['sasaran', 'Sasaran'], ['indikator', 'Indikator'], ['pic', 'PIC'], ['mulai', 'Mulai', 'date', , 1], ['selesai', 'Selesai', 'date', , 1],
-    ['anggaran', 'Anggaran (Rp)', 'number'], ['target', 'Target jumlah kegiatan', 'number', , 1], ['status', 'Status', 'select', ['Draft', 'Disetujui', 'Berjalan', 'Selesai', 'Batal']]],
+    ['anggaran', 'Anggaran (Rp)', 'number'], ['target', 'Target jumlah kegiatan', 'number', , 1], ['status', 'Status', 'select', ['Draft', 'Disetujui', 'Berjalan', 'Selesai', 'Batal']], ['hra_nomor', 'Nomor HRA dasar program'], ['evaluasi', 'Evaluasi efektivitas', 'textarea'], ['rekomendasi', 'Rekomendasi perbaikan', 'textarea']],
   Kegiatan: [['program_id', 'Program', 'program', , 1], ['tanggal', 'Tanggal', 'date', , 1], ['materi', 'Materi / kegiatan', 'textarea', , 1], ['jumlah_peserta', 'Jumlah peserta', 'number'], ['hasil', 'Hasil', 'textarea'], ['bukti_url', 'Link bukti (foto/daftar hadir di Drive)', 'url']],
   Inspeksi: [['tanggal', 'Tanggal', 'date', , 1], ['departemen', 'Departemen'], ['lokasi', 'Lokasi', , , 1], ['parameter', 'Parameter', 'saran', ['Kebisingan', 'Debu respirabel', 'Iklim kerja (ISBB)', 'Pencahayaan', 'Getaran', 'Kualitas air', 'Sanitasi'], 1],
     ['hasil', 'Hasil ukur (angka)', 'number', , 1], ['satuan', 'Satuan'], ['batas_min', 'Batas minimum (NAB/standar)', 'number'], ['batas_maks', 'Batas maksimum (NAB/standar)', 'number'], ['tindakan', 'Tindakan', 'textarea'], ['petugas', 'Petugas']],
@@ -179,10 +179,10 @@ const HALAMAN = {
   hra: { judul: 'Health Risk Assessment', tabel: 'HRA', baca: [...HSE, 'DEPT_HEAD'], tulis: TULIS_HSE,
     kolom: ['nomor', 'departemen', 'jabatan', 'aktivitas', 'bahaya', 'tingkat_awal', 'tingkat_sisa', 'status', 'catatan_review'] },
   mcu: { judul: 'Medical Surveillance', tabel: 'MCU', baca: [...MED, 'HRGA', 'DEPT_HEAD', 'PEKERJA'], tulis: [...MED, 'HRGA'],
-    kolom: ['nomor', 'nik', 'nama', 'departemen', 'jenis', 'tgl_jadwal', 'status', 'kelayakan', 'pembatasan', 'tgl_berikutnya'], sembunyi: ['nomor'] },
+    kolom: ['nomor', 'nik', 'nama', 'departemen', 'jenis', 'pemeriksaan', 'tgl_jadwal', 'status', 'kelayakan', 'pembatasan', 'tgl_berikutnya'], sembunyi: ['nomor'] },
   followup: { judul: 'Medical Follow Up', tabel: 'TindakLanjut', baca: [...MED, 'DEPT_HEAD'], tulis: MED, kolom: ['nik', 'nama', 'departemen', 'jenis', 'uraian', 'pic', 'jatuh_tempo', 'status'] },
-  program: { judul: 'Health Program', tabel: 'Program', baca: [...HSE, 'DEPT_HEAD'], tulis: TULIS_HSE, kolom: ['nomor', 'nama', 'departemen', 'mulai', 'selesai', 'target', 'status'] },
-  kegiatan: { judul: 'Realisasi Kegiatan', tabel: 'Kegiatan', baca: [...HSE, 'DEPT_HEAD'], tulis: TULIS_HSE, kolom: ['tanggal', 'program_id', 'materi', 'jumlah_peserta', 'hasil', 'bukti_url'] },
+  program: { judul: 'Health Program', tabel: 'Program', baca: [...HSE, 'DEPT_HEAD'], tulis: TULIS_HSE, kolom: ['nomor', 'nama', 'departemen', 'hra_nomor', 'mulai', 'selesai', 'target', 'status'] },
+  kegiatan: { judul: 'Realisasi Kegiatan', induk: 'program', tabel: 'Kegiatan', baca: [...HSE, 'DEPT_HEAD'], tulis: TULIS_HSE, kolom: ['tanggal', 'program_id', 'materi', 'jumlah_peserta', 'hasil', 'bukti_url'] },
   inspeksi: { judul: 'Health Inspection & Monitoring', tabel: 'Inspeksi', baca: HSE, tulis: TULIS_HSE, kolom: ['tanggal', 'lokasi', 'parameter', 'hasil', 'satuan', 'batas_min', 'batas_maks', 'kesimpulan', 'tindakan'] },
   laporan: { judul: 'Health Report', baca: [...HSE, 'DEPT_HEAD', 'MANAGEMENT'] },
   pekerja: { judul: 'Data Pekerja', tabel: 'Pekerja', baca: ['ADMIN', 'HRGA', ...HSE], tulis: ['ADMIN', 'HRGA'], kolom: ['nik', 'nama', 'departemen', 'jabatan', 'lokasi', 'tanggal_masuk', 'aktif'] },
@@ -236,12 +236,12 @@ function mulai() {
   if (!menu.includes(halaman)) halaman = menu[0];
   $('#app').innerHTML = `<div class="tata"><nav><div class="merek">HEALTH MANAGEMENT</div>
     <div class="versi">SIMS v${esc(CONFIG.APP_VERSION)}</div>
-    ${menu.map(k => `<a href="#${k}">${ikon(k)}${esc(HALAMAN[k].judul)}</a>`).join('')}
+    ${menu.filter(k => !HALAMAN[k].induk).map(k => `<a href="#${k}">${ikon(k)}${esc(HALAMAN[k].judul)}</a>`).join('')}
     <a href="#" id="sandi">Ganti password</a><a href="#" id="keluar">Keluar (${esc(user.nama)})</a></nav><main></main></div>`;
   $('#sandi').onclick = e => { e.preventDefault(); formSandi(false); };
   $('#keluar').onclick = coba(async e => { e.preventDefault(); try { await api('logout'); } finally { keluar(); } });
   // tanpa ubah alamat: tautan #... tidak berfungsi di halaman Apps Script
-  menu.forEach(k => { $(`nav a[href="#${k}"]`).onclick = e => { e.preventDefault(); halaman = k; tampil(); }; });
+  menu.filter(k => !HALAMAN[k].induk).forEach(k => { $(`nav a[href="#${k}"]`).onclick = e => { e.preventDefault(); halaman = k; tampil(); }; });
   tampil();
 }
 
@@ -251,7 +251,7 @@ const tampil = coba(async () => {
   const k = halaman;
   if (!menuSaya().includes(k)) return;
   const nomor = ++urutanTampil;
-  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('aktif', a.getAttribute('href') === '#' + k));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('aktif', a.getAttribute('href') === '#' + (HALAMAN[k].induk || k)));
   $('main').innerHTML = '<p class="redup">Memuat…</p>';
   const gambar = await (k === 'dashboard' ? dashboard() : k === 'laporan' ? laporan() : halamanTabel(k));
   if (user && nomor === urutanTampil) gambar(); // abaikan jawaban halaman yang sudah ditinggalkan
@@ -309,6 +309,8 @@ async function halamanTabel(kunci) {
       <input class="cari" type="search" placeholder="Cari…" aria-label="Cari">
       ${tulis ? '<button data-a="baru">+ Tambah</button>' : ''}
       ${tabel === 'MCU' && ['PETUGAS_KESEHATAN', 'HRGA'].includes(user.role) ? '<button class="luar" data-a="jadwal">Buat jadwal otomatis</button>' : ''}
+      ${tabel === 'Program' ? '<button class="luar" data-a="ke-kegiatan">Realisasi kegiatan</button>' : ''}
+      ${tabel === 'Kegiatan' ? '<button class="luar" data-a="ke-program">← Program</button>' : ''}
       <button class="luar" data-a="csv">Unduh CSV</button></div></div>
       <div class="tabel"><table><thead><tr>${kolom.map(k => `<th>${esc(labelKolom(tabel, k))}</th>`).join('')}<th class="tombol-baris"></th></tr></thead><tbody></tbody></table></div>
       <p class="redup"></p>`;
@@ -320,6 +322,7 @@ async function halamanTabel(kunci) {
         ${kolom.map(k => `<td class="${['uraian', 'materi', 'hasil', 'pembatasan', 'tindakan', 'catatan_review', 'aktivitas'].includes(k) ? 'panjang' : ''}">${isiSel(tabel, k, r[k], peta)}</td>`).join('')}
         <td class="tombol-baris">
         ${tabel === 'HRA' ? LANGKAH.filter(l => l[2] === r.status && l[3].includes(user.role)).map(l => `<button class="kecil" data-a="${l[0]}">${l[1]}</button> `).join('') : ''}
+        ${tabel === 'HRA' && r.status === 'Disetujui' && TULIS_HSE.includes(user.role) ? '<button class="kecil" data-a="program">Buat program</button> ' : ''}
         ${medis ? '<button class="kecil luar" data-a="medis">Data medis</button> ' : ''}
         ${tulis ? '<button class="kecil luar" data-a="ubah">Revisi</button> <button class="kecil bahaya" data-a="hapus">Hapus</button>' : ''}</td></tr>`).join('') || `<tr><td colspan="${kolom.length + 1}" class="redup">Belum ada data</td></tr>`;
       $('main > p').textContent = `${tersaring.length} data${tersaring.length > 500 ? ' (ditampilkan 500 terbaru)' : ''}`;
@@ -330,6 +333,8 @@ async function halamanTabel(kunci) {
       const b = e.target.closest('button[data-a]'); if (!b) return;
       const a = b.dataset.a, r = rows.find(x => x.id === b.closest('tr')?.dataset.id);
       if (a === 'baru') return formData(tabel, {});
+      if (a.startsWith('ke-')) { halaman = a.slice(3); return tampil(); }
+      if (a === 'program') return formData('Program', { hra_nomor: r.nomor, departemen: r.departemen, sasaran: r.jabatan, tujuan: 'Mengendalikan risiko ' + r.bahaya });
       if (a === 'ubah') return formData(tabel, r);
       if (a === 'medis') return formMedis(r);
       if (a === 'csv') return unduhCsv(h.judul, tabel, kolom, tersaring, peta);
@@ -386,7 +391,7 @@ async function formData(tabel, r) {
   if (tabel === 'Kegiatan') daftar = (await api('list', { tabel: 'Program' })).map(p => [p.id, p.nama]);
 
   // autosave draft (tidak untuk data kesehatan per orang maupun akun)
-  const kunciDraf = ['HRA', 'Program', 'Kegiatan', 'Inspeksi'].includes(tabel) ? `draf:${user.username}:${tabel}:${r.id || 'baru'}` : null;
+  const kunciDraf = ['HRA', 'Program', 'Kegiatan', 'Inspeksi'].includes(tabel) ? `draf:${user.username}:${tabel}:${r.id || 'baru' + (r.hra_nomor || '')}` : null;
   let draf = null;
   if (kunciDraf) try { draf = JSON.parse(localStorage.getItem(kunciDraf)); } catch {}
   const nilai = { ...r, ...draf };
@@ -455,7 +460,9 @@ async function laporan() {
     $('main').innerHTML = `<div class="kepala"><h1>Health Report</h1><div class="aksi"><button onclick="print()">Cetak / simpan PDF</button></div></div>
     <p class="redup">Dicetak ${new Date().toLocaleDateString('id-ID')}${user.role === 'DEPT_HEAD' ? ' · Departemen ' + esc(user.departemen) : ''} · hanya data agregat</p>
     <h3>Ringkasan</h3>${tabel(['Indikator', 'Nilai'], [['Total pekerja aktif', d.total_pekerja], ['Cakupan HRA', d.cakupan_hra + '%'], ['Kepatuhan MCU', d.kepatuhan_mcu + '%'], ['MCU belum / lewat', d.mcu.belum], ['MCU jatuh tempo 30 hari', d.mcu.jatuh_tempo], ['Tindak lanjut terbuka', d.tindak_lanjut.terbuka], ['Tindak lanjut lewat tenggat', d.tindak_lanjut.lewat], ['Risiko tinggi', d.risiko.Tinggi], ['Risiko ekstrem', d.risiko.Ekstrem]])}
-    <br><h3>Realisasi program</h3>${tabel(['Program', 'Target', 'Realisasi', 'Capaian'], d.program.map(p => [p.nama, p.target, p.realisasi, p.capaian + '%']))}`;
+    <br><h3>Rekap MCU per departemen dan jabatan</h3>${tabel(['Departemen / Jabatan', 'Pekerja', 'MCU berlaku', 'Belum / lewat', 'Jatuh tempo'], d.rekap_mcu.map(m => [m.jabatan, m.pekerja, m.sudah, m.belum, m.jatuh_tempo]))}
+    <br><h3>Rekomendasi kelayakan kerja</h3>${tabel(['Kelayakan', 'Jumlah pekerja'], Object.entries(d.kelayakan))}
+    <br><h3>Realisasi program</h3>${tabel(['Program', 'Target', 'Realisasi', 'Capaian', 'Evaluasi', 'Rekomendasi'], d.program.map(p => [p.nama, p.target, p.realisasi, p.capaian + '%', p.evaluasi, p.rekomendasi]))}`;
   };
 }
 
