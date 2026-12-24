@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>SIMS – Health Management</title>
+  <style>
+:root{--hijau:#0f6b5c;--hijau-muda:#e5f2ef;--teks:#1d2b28;--abu:#647571;--garis:#dbe4e2;--latar:#f4f7f6;--merah:#c0362c;--oranye:#e8710a;--kuning:#e0a800}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 system-ui,Segoe UI,Roboto,sans-serif;color:var(--teks);background:var(--latar)}
+h1{font-size:20px;margin:0}h3{margin:0 0 10px;font-size:15px}
+.tata{display:flex;min-height:100vh}
+nav{width:230px;background:#0b3d35;color:#fff;padding:16px 10px;flex:none}
+nav .merek{font-weight:700;font-size:16px;padding:0 8px}
+nav .versi{font-size:11px;opacity:.6;padding:0 8px 14px}
+nav a{display:block;color:#d5e8e4;text-decoration:none;padding:8px 10px;border-radius:6px}
+nav a.aktif,nav a:hover{background:var(--hijau);color:#fff}
+main{flex:1;padding:20px;min-width:0}
+.kepala{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.aksi{display:flex;gap:8px;flex-wrap:wrap}
+button,.tombol{font:inherit;border:1px solid var(--hijau);background:var(--hijau);color:#fff;border-radius:6px;padding:7px 12px;cursor:pointer}
+button.luar{background:#fff;color:var(--hijau)}
+button.bahaya{background:#fff;color:var(--merah);border-color:var(--merah)}
+button.kecil{padding:3px 8px;font-size:12px}
+button:disabled{opacity:.5;cursor:wait}
+input,select,textarea{font:inherit;width:100%;padding:8px;border:1px solid var(--garis);border-radius:6px;background:#fff;color:inherit}
+textarea{min-height:64px;resize:vertical}
+.kartu{background:#fff;border:1px solid var(--garis);border-radius:10px;padding:16px}
+.kisi{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:12px}
+.kisi.lebar{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.angka{font-size:30px;font-weight:700;color:var(--hijau)}
+.redup{color:var(--abu);font-size:12px}
+.tabel{overflow:auto;background:#fff;border:1px solid var(--garis);border-radius:10px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--garis);vertical-align:top;white-space:nowrap}
+th{font-size:12px;color:var(--abu);background:var(--hijau-muda)}
+td.panjang{white-space:normal;min-width:200px}
+.label{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--hijau-muda)}
+.label.merah{background:var(--merah);color:#fff}.label.oranye{background:var(--oranye);color:#fff}.label.kuning{background:var(--kuning);color:#000}
+.ingat{background:#fff0c2;border:2px solid var(--oranye);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-weight:600}
+tr.lewat td{background:#fdecea}tr.dekat td{background:#fff6d6}
+.batang{display:grid;grid-template-columns:minmax(90px,35%) 1fr 70px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.batang i{display:block;height:10px;border-radius:5px;background:var(--hijau);}
+.batang span.jalur{background:var(--hijau-muda);border-radius:5px}
+dialog{border:0;border-radius:12px;padding:0;width:min(720px,94vw);max-height:90vh;box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#0006}
+dialog form{padding:20px}
+.medan{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin:12px 0}
+.medan label{font-size:12px;color:var(--abu);display:block}
+.medan .penuh{grid-column:1/-1}
+.masuk{max-width:340px;margin:12vh auto}
+.masuk label{display:block;margin-bottom:10px}
+.masuk button{width:100%}
+#toast{position:fixed;bottom:18px;right:18px;left:18px;display:flex;justify-content:flex-end;pointer-events:none;z-index:9}
+#toast div{background:#1d2b28;color:#fff;padding:10px 14px;border-radius:8px}
+#toast div.galat{background:var(--merah)}
+.cari{width:220px}
+@media(max-width:720px){.tata{display:block}nav{width:auto;display:flex;flex-wrap:wrap;gap:2px;padding:10px}nav .merek{width:100%}nav .versi{width:100%;padding-bottom:4px}main{padding:12px}}
+@media print{nav,.aksi,.cari,td.tombol-baris,th.tombol-baris{display:none}body{background:#fff}.tabel{overflow:visible;border:0}th,td{white-space:normal;font-size:11px}}
+</style>
+</head>
+<body>
+  <div id="app"></div>
+  <dialog id="modal"></dialog>
+  <script>
+// API_URL hanya perlu diisi (sekali) jika halaman ini dipasang di GitHub Pages.
+// Jika dibuka dari Apps Script, biarkan apa adanya.
+window.CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT/exec',
+  APP_VERSION: '0.2.0-dev'
+};
+</script>
+  <script>
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { sessionStorage.setItem(k, v); } catch {} },
+  del(k) { try { sessionStorage.removeItem(k); } catch {} }
+};
+let token = store.get('token'), user = null, halaman = location.hash.slice(1);
+
+/* ---------- API ---------- */
+async function api(action, body = {}) {
+  let r;
+  const isi = JSON.stringify({ action, token, ...body });
+  try {
+    if (window.google?.script?.run) {
+      r = JSON.parse(await new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no).panggil(isi)));
+    } else {
+    // text/plain: menghindari preflight CORS yang tidak didukung Apps Script
+    const res = await fetch(CONFIG.API_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: isi
+    });
+    r = await res.json();
+    }
+  } catch { throw new Error('Tidak bisa menghubungi server. Cek API_URL di config.js dan koneksi.'); }
+  if (!r.ok) {
+    if (r.error === 'SESI_HABIS') { keluar(); throw new Error('Sesi habis, silakan masuk lagi'); }
+    throw new Error(r.error);
+  }
+  return r.data;
+}
+function toast(pesan, galat) {
+  $('#toast')?.remove();
+  const t = document.createElement('div'), d = document.createElement('div');
+  t.id = 'toast'; t.setAttribute('role', 'status');
+  d.textContent = pesan; if (galat) d.className = 'galat';
+  t.append(d);
+  // saat dialog terbuka, pesan harus berada di dalam dialog agar terlihat
+  ($('#modal').open ? $('#modal') : document.body).append(t);
+  setTimeout(() => t.remove(), 4500);
+}
+const coba = fn => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message, true); } };
+
+/* ---------- Definisi form ---------- */
+// [kunci, label, tipe, pilihan, wajib]
+const KATEGORI = ['Fisik', 'Kimia', 'Biologi', 'Ergonomi', 'Psikososial', 'Lingkungan kerja'];
+const SKALA = ['1', '2', '3', '4', '5'];
+const YA = ['ya', 'tidak'];
+const F = {
+  Pekerja: [['nik', 'NIK karyawan', , , 1], ['nama', 'Nama', , , 1], ['departemen', 'Departemen', , , 1], ['jabatan', 'Jabatan', , , 1], ['lokasi', 'Lokasi kerja'], ['tanggal_masuk', 'Tanggal masuk', 'date'], ['aktif', 'Aktif', 'select', YA]],
+  HRA: [['departemen', 'Departemen', , , 1], ['jabatan', 'Jabatan', , , 1], ['aktivitas', 'Aktivitas', , , 1], ['lokasi', 'Lokasi kerja (pit, workshop, plant…)'],
+    ['kategori', 'Kategori bahaya', 'select', KATEGORI, 1], ['bahaya', 'Faktor bahaya', , , 1], ['sumber', 'Sumber paparan'], ['dampak', 'Dampak kesehatan'],
+    ['durasi', 'Durasi paparan'], ['frekuensi', 'Frekuensi paparan'], ['jumlah_terpapar', 'Jumlah pekerja terpapar', 'number'], ['pengendalian_ada', 'Pengendalian yang ada', 'textarea'],
+    ['l_awal', 'Kemungkinan awal (1-5)', 'select', SKALA, 1], ['s_awal', 'Keparahan awal (1-5)', 'select', SKALA, 1],
+    ['hirarki', 'Hierarki pengendalian', 'select', ['Eliminasi', 'Substitusi', 'Rekayasa teknik', 'Administratif', 'APD']], ['rekomendasi', 'Rekomendasi', 'textarea'],
+    ['l_sisa', 'Kemungkinan sisa (1-5)', 'select', SKALA], ['s_sisa', 'Keparahan sisa (1-5)', 'select', SKALA], ['tgl_review_ulang', 'Tanggal tinjau ulang', 'date']],
+  MCU: [['nik', 'Pekerja', 'pekerja', , 1], ['jenis', 'Jenis pemeriksaan', 'select', ['Awal', 'Berkala', 'Khusus', 'Setelah sakit', 'Akhir'], 1], ['tgl_jadwal', 'Tanggal jadwal', 'date', , 1],
+    ['tgl_periksa', 'Tanggal diperiksa', 'date'], ['faskes', 'Dokter / faskes'], ['status', 'Status', 'select', ['Terjadwal', 'Selesai', 'Batal']],
+    ['kelayakan', 'Kelayakan kerja (diisi dokter)', 'select', ['Fit', 'Fit dengan catatan', 'Unfit sementara', 'Unfit']],
+    ['pembatasan', 'Pembatasan kerja (tanpa diagnosis!)', 'textarea'], ['tgl_berikutnya', 'MCU berikutnya (diisi dokter)', 'date']],
+  TindakLanjut: [['nik', 'Pekerja', 'pekerja', , 1], ['jenis', 'Jenis', 'select', ['Pemeriksaan lanjutan', 'Rujukan', 'Pengendalian paparan', 'Penyesuaian pekerjaan'], 1],
+    ['uraian', 'Uraian administratif (jangan tulis diagnosis)', 'textarea', , 1], ['pic', 'PIC'], ['jatuh_tempo', 'Jatuh tempo', 'date', , 1], ['status', 'Status', 'select', ['Terbuka', 'Proses', 'Selesai']]],
+  Program: [['nama', 'Nama program', 'saran', ['Pengendalian kelelahan kerja', 'Pengendalian tekanan panas', 'Pengendalian kebisingan', 'Pengendalian debu dan gangguan pernapasan', 'Program ergonomi kerja', 'Promosi perilaku hidup bersih dan sehat', 'Pencegahan penyakit menular', 'Pengendalian penyakit akibat kerja', 'Program gizi dan hidrasi', 'Kesehatan mental dan psikososial', 'Pertolongan pertama dan kesiapsiagaan medis', 'Sanitasi dan higiene industri'], 1],
+    ['departemen', 'Departemen (kosong = semua)'], ['tujuan', 'Tujuan', 'textarea'], ['sasaran', 'Sasaran'], ['indikator', 'Indikator'], ['pic', 'PIC'], ['mulai', 'Mulai', 'date', , 1], ['selesai', 'Selesai', 'date', , 1],
+    ['anggaran', 'Anggaran (Rp)', 'number'], ['target', 'Target jumlah kegiatan', 'number', , 1], ['status', 'Status', 'select', ['Draft', 'Disetujui', 'Berjalan', 'Selesai', 'Batal']]],
+  Kegiatan: [['program_id', 'Program', 'program', , 1], ['tanggal', 'Tanggal', 'date', , 1], ['materi', 'Materi / kegiatan', 'textarea', , 1], ['jumlah_peserta', 'Jumlah peserta', 'number'], ['hasil', 'Hasil', 'textarea'], ['bukti_url', 'Link bukti (foto/daftar hadir di Drive)', 'url']],
+  Inspeksi: [['tanggal', 'Tanggal', 'date', , 1], ['departemen', 'Departemen'], ['lokasi', 'Lokasi', , , 1], ['parameter', 'Parameter', 'saran', ['Kebisingan', 'Debu respirabel', 'Iklim kerja (ISBB)', 'Pencahayaan', 'Getaran', 'Kualitas air', 'Sanitasi'], 1],
+    ['hasil', 'Hasil ukur (angka)', 'number', , 1], ['satuan', 'Satuan'], ['batas_min', 'Batas minimum (NAB/standar)', 'number'], ['batas_maks', 'Batas maksimum (NAB/standar)', 'number'], ['tindakan', 'Tindakan', 'textarea'], ['petugas', 'Petugas']],
+  Users: [['username', 'Username', , , 1], ['nama', 'Nama', , , 1], ['role', 'Role', 'select', ['ADMIN', 'PETUGAS_KESEHATAN', 'DOKTER', 'HSE_OFFICER', 'HSE_SUPT', 'DEPT_HEAD', 'HRGA', 'MANAGEMENT', 'PEKERJA'], 1],
+    ['departemen', 'Departemen (wajib untuk Dept Head)'], ['nik', 'NIK karyawan (wajib untuk Pekerja)'], ['aktif', 'Aktif', 'select', YA], ['password_baru', 'Password sementara (isi untuk reset)', 'password']]
+};
+
+/* ---------- Menu & hak akses (server tetap memeriksa ulang) ---------- */
+const MED = ['PETUGAS_KESEHATAN', 'DOKTER'];
+const HSE = [...MED, 'HSE_OFFICER', 'HSE_SUPT'];
+const TULIS_HSE = ['PETUGAS_KESEHATAN', 'HSE_OFFICER'];
+const HALAMAN = {
+  dashboard: { judul: 'Health Dashboard', baca: [...HSE, 'DEPT_HEAD', 'HRGA', 'MANAGEMENT'] },
+  hra: { judul: 'Health Risk Assessment', tabel: 'HRA', baca: [...HSE, 'DEPT_HEAD'], tulis: TULIS_HSE,
+    kolom: ['nomor', 'departemen', 'jabatan', 'aktivitas', 'bahaya', 'tingkat_awal', 'tingkat_sisa', 'status', 'catatan_review'] },
+  mcu: { judul: 'Medical Surveillance', tabel: 'MCU', baca: [...MED, 'HRGA', 'DEPT_HEAD', 'PEKERJA'], tulis: [...MED, 'HRGA'],
+    kolom: ['nomor', 'nik', 'nama', 'departemen', 'jenis', 'tgl_jadwal', 'status', 'kelayakan', 'pembatasan', 'tgl_berikutnya'], sembunyi: ['nomor'] },
+  followup: { judul: 'Medical Follow Up', tabel: 'TindakLanjut', baca: [...MED, 'DEPT_HEAD'], tulis: MED, kolom: ['nik', 'nama', 'departemen', 'jenis', 'uraian', 'pic', 'jatuh_tempo', 'status'] },
+  program: { judul: 'Health Program', tabel: 'Program', baca: [...HSE, 'DEPT_HEAD'], tulis: TULIS_HSE, kolom: ['nomor', 'nama', 'departemen', 'mulai', 'selesai', 'target', 'status'] },
+  kegiatan: { judul: 'Realisasi Kegiatan', tabel: 'Kegiatan', baca: [...HSE, 'DEPT_HEAD'], tulis: TULIS_HSE, kolom: ['tanggal', 'program_id', 'materi', 'jumlah_peserta', 'hasil', 'bukti_url'] },
+  inspeksi: { judul: 'Health Inspection & Monitoring', tabel: 'Inspeksi', baca: HSE, tulis: TULIS_HSE, kolom: ['tanggal', 'lokasi', 'parameter', 'hasil', 'satuan', 'batas_min', 'batas_maks', 'kesimpulan', 'tindakan'] },
+  laporan: { judul: 'Health Report', baca: [...HSE, 'DEPT_HEAD', 'MANAGEMENT'] },
+  pekerja: { judul: 'Data Pekerja', tabel: 'Pekerja', baca: ['ADMIN', 'HRGA', ...HSE], tulis: ['ADMIN', 'HRGA'], kolom: ['nik', 'nama', 'departemen', 'jabatan', 'lokasi', 'tanggal_masuk', 'aktif'] },
+  pengguna: { judul: 'Pengguna', tabel: 'Users', baca: ['ADMIN'], tulis: ['ADMIN'], kolom: ['username', 'nama', 'role', 'departemen', 'nik', 'aktif'] }
+};
+const menuSaya = () => Object.keys(HALAMAN).filter(k => HALAMAN[k].baca.includes(user.role));
+const labelKolom = (tabel, k) => (F[tabel]?.find(f => f[0] === k)?.[1] || k.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())).replace(/ \(.*\)/, '');
+
+/* ---------- Masuk ---------- */
+function formMasuk() {
+  $('#app').innerHTML = `<form class="kartu masuk"><h1>SIMS Health</h1><p class="redup">v${esc(CONFIG.APP_VERSION)}</p>
+    <label>Username<input name="username" required autocomplete="username"></label>
+    <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+    <button>Masuk</button></form>`;
+  $('form.masuk').onsubmit = coba(async e => {
+    e.preventDefault();
+    const b = $('button', e.target); b.disabled = true;
+    try {
+      const r = await api('login', Object.fromEntries(new FormData(e.target)));
+      token = r.token; user = r.user; store.set('token', token); mulai();
+    } finally { b.disabled = false; }
+  });
+}
+function keluar() { token = null; user = null; store.del('token'); $('#modal').close(); formMasuk(); }
+
+function formSandi(paksa) {
+  dialog(`<h3>Ganti password</h3>${paksa ? '<p class="redup">Password sementara harus diganti sebelum melanjutkan.</p>' : ''}
+    <div class="medan"><label class="penuh">Password lama<input type="password" name="lama" required></label>
+    <label class="penuh">Password baru (min. 8 karakter)<input type="password" name="baru" minlength="8" required></label></div>`,
+  async d => { user = await api('gantiSandi', d); mulai(); return 'Password diganti'; }, paksa);
+}
+
+/* ---------- Kerangka ---------- */
+function mulai() {
+  if (user.wajib_ganti) { $('#app').innerHTML = ''; return formSandi(true); }
+  const menu = menuSaya();
+  if (!menu.includes(halaman)) halaman = menu[0];
+  $('#app').innerHTML = `<div class="tata"><nav><div class="merek">HEALTH MANAGEMENT</div>
+    <div class="versi">SIMS v${esc(CONFIG.APP_VERSION)}</div>
+    ${menu.map(k => `<a href="#${k}">${esc(HALAMAN[k].judul)}</a>`).join('')}
+    <a href="#" id="sandi">Ganti password</a><a href="#" id="keluar">Keluar (${esc(user.nama)})</a></nav><main></main></div>`;
+  $('#sandi').onclick = e => { e.preventDefault(); formSandi(false); };
+  $('#keluar').onclick = coba(async e => { e.preventDefault(); try { await api('logout'); } finally { keluar(); } });
+  // tanpa ubah alamat: tautan #... tidak berfungsi di halaman Apps Script
+  menu.forEach(k => { $(`nav a[href="#${k}"]`).onclick = e => { e.preventDefault(); halaman = k; tampil(); }; });
+  tampil();
+}
+
+let urutanTampil = 0;
+const tampil = coba(async () => {
+  if (!user || user.wajib_ganti) return;
+  const k = halaman;
+  if (!menuSaya().includes(k)) return;
+  const nomor = ++urutanTampil;
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('aktif', a.getAttribute('href') === '#' + k));
+  $('main').innerHTML = '<p class="redup">Memuat…</p>';
+  const gambar = await (k === 'dashboard' ? dashboard() : k === 'laporan' ? laporan() : halamanTabel(k));
+  if (user && nomor === urutanTampil) gambar(); // abaikan jawaban halaman yang sudah ditinggalkan
+});
+
+/* ---------- Dashboard ---------- */
+const batang = (nama, nilai, maks, teks) => `<div class="batang"><span>${esc(nama)}</span><span class="jalur"><i style="width:${maks ? Math.min(100, nilai / maks * 100) : 0}%"></i></span><span>${esc(teks ?? nilai)}</span></div>`;
+const kumpulan = obj => {
+  const total = Object.values(obj).reduce((a, b) => a + b, 0);
+  return Object.entries(obj).map(([k, v]) => batang(k, v, total, `${v} (${total ? Math.round(v / total * 100) : 0}%)`)).join('') || '<p class="redup">Belum ada data</p>';
+};
+async function dashboard() {
+  const d = await api('dashboard');
+  return () => {
+    const kartu = (j, n) => `<div class="kartu"><div class="redup">${j}</div><div class="angka">${n}</div></div>`;
+    $('main').innerHTML = `<div class="kepala"><h1>Health Dashboard</h1><div class="aksi"><button class="luar" onclick="print()">Cetak</button></div></div>
+    ${d.mcu.jatuh_tempo || d.tindak_lanjut.lewat ? `<div class="ingat">⚠ ${d.mcu.jatuh_tempo} MCU jatuh tempo dalam 30 hari · ${d.tindak_lanjut.lewat} tindak lanjut lewat tenggat</div>` : ''}
+    <div class="kisi">${kartu('Total pekerja', d.total_pekerja)}${kartu('Cakupan HRA', d.cakupan_hra + '%')}${kartu('Kepatuhan MCU', d.kepatuhan_mcu + '%')}${kartu('Capaian program', d.capaian_program + '%')}</div>
+    <div class="kisi lebar">
+      <div class="kartu"><h3>Tingkat risiko kesehatan (HRA disetujui)</h3>${kumpulan(d.risiko)}</div>
+      <div class="kartu"><h3>Status MCU</h3>${batang('Masih berlaku', d.mcu.sudah, d.total_pekerja)}${batang('Belum / lewat', d.mcu.belum, d.total_pekerja)}${batang('Jatuh tempo', d.mcu.jatuh_tempo, d.total_pekerja)}
+        <p class="redup">Tindak lanjut belum selesai: ${d.tindak_lanjut.terbuka}</p></div>
+      <div class="kartu"><h3>Rencana vs realisasi program</h3>${d.program.map(p => batang(p.nama, p.capaian, 100, `${p.realisasi}/${p.target}`)).join('') || '<p class="redup">Belum ada program</p>'}</div>
+      <div class="kartu"><h3>Hasil pemantauan higiene</h3>${kumpulan(d.paparan)}</div>
+      ${d.penyakit ? `<div class="kartu"><h3>Tren penyakit (agregat)</h3>${kumpulan(d.penyakit)}</div>` : ''}
+      <div class="kartu"><h3>Jabatan belum dinilai HRA</h3>${d.jabatan_belum_dinilai.map(j => `<span class="label">${esc(j)}</span> `).join('') || '<p class="redup">Semua sudah dinilai</p>'}</div>
+    </div>`;
+  };
+}
+
+/* ---------- Tabel umum ---------- */
+function isiSel(tabel, k, v, peta) {
+  if (k === 'program_id') return esc(peta[v] || v);
+  if (k === 'bukti_url') return /^https:\/\//i.test(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">Buka</a>` : '';
+  const warna = { Ekstrem: 'merah', Tinggi: 'oranye', Sedang: 'kuning', 'Di luar batas': 'merah', 'Unfit': 'merah', 'Unfit sementara': 'oranye' }[v];
+  return warna ? `<span class="label ${warna}">${esc(v)}</span>` : esc(v);
+}
+function kelasBaris(tabel, r) {
+  const tgl = tabel === 'MCU' && r.status === 'Terjadwal' ? r.tgl_jadwal : tabel === 'TindakLanjut' && r.status !== 'Selesai' ? r.jatuh_tempo : '';
+  if (!tgl) return '';
+  const sisa = (new Date(tgl) - new Date(new Date().toLocaleDateString('en-CA'))) / 86400000;
+  return sisa < 0 ? 'lewat' : sisa <= 30 ? 'dekat' : '';
+}
+const LANGKAH = [['ajukan', 'Ajukan', 'Draft', TULIS_HSE], ['review', 'Review', 'Diajukan', ['HSE_OFFICER', 'DOKTER']], ['setujui', 'Setujui', 'Direview', ['HSE_SUPT']], ['kembalikan', 'Kembalikan', 'Diajukan', ['HSE_OFFICER', 'DOKTER', 'HSE_SUPT']], ['kembalikan', 'Kembalikan', 'Direview', ['HSE_OFFICER', 'DOKTER', 'HSE_SUPT']]];
+
+async function halamanTabel(kunci) {
+  const h = HALAMAN[kunci], tabel = h.tabel;
+  const [rows, program] = await Promise.all([api('list', { tabel }), tabel === 'Kegiatan' ? api('list', { tabel: 'Program' }) : []]);
+  const peta = Object.fromEntries(program.map(p => [p.id, p.nama]));
+  return () => {
+    const tulis = h.tulis.includes(user.role);
+    const kolom = h.kolom.filter(k => !h.sembunyi?.includes(k));
+    const medis = tabel === 'MCU' && MED.includes(user.role);
+    $('main').innerHTML = `<div class="kepala"><h1>${esc(h.judul)}</h1><div class="aksi">
+      <input class="cari" type="search" placeholder="Cari…" aria-label="Cari">
+      ${tulis ? '<button data-a="baru">+ Tambah</button>' : ''}
+      ${tabel === 'MCU' && ['PETUGAS_KESEHATAN', 'HRGA'].includes(user.role) ? '<button class="luar" data-a="jadwal">Buat jadwal otomatis</button>' : ''}
+      <button class="luar" data-a="csv">Unduh CSV</button></div></div>
+      <div class="tabel"><table><thead><tr>${kolom.map(k => `<th>${esc(labelKolom(tabel, k))}</th>`).join('')}<th class="tombol-baris"></th></tr></thead><tbody></tbody></table></div>
+      <p class="redup"></p>`;
+    let tersaring = rows;
+    const isi = () => {
+      const q = $('.cari').value.toLowerCase();
+      tersaring = rows.filter(r => !q || kolom.some(k => String(peta[r[k]] || r[k]).toLowerCase().includes(q)));
+      $('tbody').innerHTML = tersaring.slice().reverse().slice(0, 500).map(r => `<tr class="${kelasBaris(tabel, r)}" data-id="${esc(r.id)}">
+        ${kolom.map(k => `<td class="${['uraian', 'materi', 'hasil', 'pembatasan', 'tindakan', 'catatan_review', 'aktivitas'].includes(k) ? 'panjang' : ''}">${isiSel(tabel, k, r[k], peta)}</td>`).join('')}
+        <td class="tombol-baris">
+        ${tabel === 'HRA' ? LANGKAH.filter(l => l[2] === r.status && l[3].includes(user.role)).map(l => `<button class="kecil" data-a="${l[0]}">${l[1]}</button> `).join('') : ''}
+        ${medis ? '<button class="kecil luar" data-a="medis">Data medis</button> ' : ''}
+        ${tulis ? '<button class="kecil luar" data-a="ubah">Revisi</button> <button class="kecil bahaya" data-a="hapus">Hapus</button>' : ''}</td></tr>`).join('') || `<tr><td colspan="${kolom.length + 1}" class="redup">Belum ada data</td></tr>`;
+      $('main > p').textContent = `${tersaring.length} data${tersaring.length > 500 ? ' (ditampilkan 500 terbaru)' : ''}`;
+    };
+    isi();
+    $('.cari').oninput = isi;
+    const aksi = coba(async e => {
+      const b = e.target.closest('button[data-a]'); if (!b) return;
+      const a = b.dataset.a, r = rows.find(x => x.id === b.closest('tr')?.dataset.id);
+      if (a === 'baru') return formData(tabel, {});
+      if (a === 'ubah') return formData(tabel, r);
+      if (a === 'medis') return formMedis(r);
+      if (a === 'csv') return unduhCsv(h.judul, tabel, kolom, tersaring, peta);
+      const data = { id: r?.id };
+      if (a === 'hapus' && !confirm('Hapus data ini?')) return;
+      if (a === 'kembalikan') { data.catatan = prompt('Alasan dikembalikan:'); if (!data.catatan) return; }
+      b.disabled = true;
+      try {
+        if (a === 'hapus') await api('hapus', { tabel, id: r.id });
+        else if (a === 'jadwal') { const s = await api('buatJadwalMcu'); toast(`${s.dibuat} jadwal dibuat${s.sisa ? `, ${s.sisa} tersisa (klik lagi)` : ''}`); }
+        else await api('alurHra', { ...data, langkah: a });
+        tampil();
+      } finally { b.disabled = false; }
+    });
+    $('.kepala').onclick = aksi; $('.tabel').onclick = aksi;
+  };
+}
+
+function unduhCsv(judul, tabel, kolom, rows, peta) {
+  const sel = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+  const semua = tabel === 'HRA' ? ['nomor', ...F.HRA.map(f => f[0]), 'nilai_awal', 'tingkat_awal', 'nilai_sisa', 'tingkat_sisa', 'status', 'direview_oleh', 'disetujui_oleh'] : kolom;
+  const teks = [semua.map(k => sel(labelKolom(tabel, k))).join(','), ...rows.map(r => semua.map(k => sel(peta[r[k]] || r[k])).join(','))].join('\r\n');
+  unduh(new Blob(['\ufeff' + teks], { type: 'text/csv' }), judul.replace(/[^\w ]/g, '') + '.csv');
+}
+function unduh(blob, nama) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = nama; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------- Dialog & form ---------- */
+function dialog(isi, simpan, paksa) {
+  const m = $('#modal');
+  m.innerHTML = `<form>${isi}<div class="aksi"><button type="submit">Simpan</button>${paksa ? '' : '<button type="button" class="luar" data-tutup>Tutup</button>'}</div></form>`;
+  m.oncancel = e => { if (paksa) e.preventDefault(); };
+  const tutup = $('[data-tutup]', m); if (tutup) tutup.onclick = () => m.close();
+  $('form', m).onsubmit = coba(async e => {
+    e.preventDefault();
+    const b = $('[type=submit]', m); b.disabled = true;
+    try { const pesan = await simpan(Object.fromEntries(new FormData(e.target))); m.close(); if (pesan) toast(pesan); }
+    finally { b.disabled = false; }
+  });
+  if (!m.open) m.showModal();
+}
+
+const opsi = (daftar, v) => `<option value="">– pilih –</option>` + daftar.map(([nilai, teks]) => `<option value="${esc(nilai)}" ${String(v) === String(nilai) ? 'selected' : ''}>${esc(teks)}</option>`).join('');
+
+async function formData(tabel, r) {
+  let daftar = [];
+  if (F[tabel].some(f => f[2] === 'pekerja')) {
+    // tenaga medis & HRGA punya akses ke daftar pekerja
+    daftar = (await api('list', { tabel: 'Pekerja' })).map(p => [p.nik, `${p.nama} – ${p.nik} (${p.jabatan})`]);
+  }
+  if (tabel === 'Kegiatan') daftar = (await api('list', { tabel: 'Program' })).map(p => [p.id, p.nama]);
+
+  // autosave draft (tidak untuk data kesehatan per orang maupun akun)
+  const kunciDraf = ['HRA', 'Program', 'Kegiatan', 'Inspeksi'].includes(tabel) ? `draf:${user.username}:${tabel}:${r.id || 'baru'}` : null;
+  let draf = null;
+  if (kunciDraf) try { draf = JSON.parse(localStorage.getItem(kunciDraf)); } catch {}
+  const nilai = { ...r, ...draf };
+
+  const medan = F[tabel].map(([k, label, tipe = 'text', pilihan, wajib]) => {
+    const v = nilai[k] ?? (k === 'aktif' ? 'ya' : ''), req = wajib ? 'required' : '';
+    let el;
+    if (tipe === 'textarea') el = `<textarea name="${k}" ${req}>${esc(v)}</textarea>`;
+    else if (tipe === 'select') el = `<select name="${k}" ${req}>${opsi(pilihan.map(p => [p, p]), v)}</select>`;
+    else if (tipe === 'pekerja' || tipe === 'program') el = `<select name="${k}" ${req}>${opsi(daftar, v)}</select>`;
+    else if (tipe === 'saran') el = `<input name="${k}" value="${esc(v)}" list="l-${k}" ${req}><datalist id="l-${k}">${pilihan.map(p => `<option value="${esc(p)}">`).join('')}</datalist>`;
+    else el = `<input name="${k}" type="${tipe}" value="${esc(v)}" ${tipe === 'number' ? 'step="any"' : ''} ${tipe === 'password' ? 'autocomplete="new-password" minlength="8"' : ''} ${req}>`;
+    return `<label class="${tipe === 'textarea' ? 'penuh' : ''}">${esc(label)}${wajib ? ' *' : ''}${el}</label>`;
+  }).join('');
+
+  dialog(`<h3>${r.id ? 'Revisi' : 'Tambah'} data</h3>
+    ${draf ? '<p class="ingat">Draf yang belum disimpan dipulihkan. <button type="button" class="kecil luar" id="buang">Buang draf</button></p>' : ''}
+    ${tabel === 'HRA' && r.status && r.status !== 'Draft' ? '<p class="ingat">Revisi akan mengembalikan status ke Draft dan perlu disetujui ulang.</p>' : ''}
+    <div class="medan">${medan}</div>`,
+  async d => {
+    await api('simpan', { tabel, data: { ...d, id: r.id } });
+    if (kunciDraf) try { localStorage.removeItem(kunciDraf); } catch {}
+    tampil(); return 'Tersimpan';
+  });
+  if (kunciDraf) {
+    const f = $('#modal form');
+    f.oninput = () => { try { localStorage.setItem(kunciDraf, JSON.stringify(Object.fromEntries(new FormData(f)))); } catch {} };
+    const buang = $('#buang'); if (buang) buang.onclick = () => { try { localStorage.removeItem(kunciDraf); } catch {} formData(tabel, r); };
+  }
+}
+
+async function formMedis(mcu) {
+  const m = await api('medisAmbil', { mcu_id: mcu.id });
+  dialog(`<h3>Data medis – ${esc(mcu.nama)}</h3><p class="redup">Rahasia. Setiap akses dicatat. Hanya untuk Dokter dan Petugas Kesehatan.</p>
+    <div class="medan">
+      <label class="penuh">Kategori penyakit (untuk statistik agregat)<select name="kategori_penyakit">${opsi(['Pernapasan', 'Pendengaran', 'Muskuloskeletal', 'Kardiovaskular', 'Metabolik', 'Pencernaan', 'Kulit', 'Penglihatan', 'Infeksi', 'Lainnya'].map(x => [x, x]), m.kategori_penyakit)}</select></label>
+      <label class="penuh">Diagnosis<textarea name="diagnosis">${esc(m.diagnosis)}</textarea></label>
+      <label class="penuh">Hasil laboratorium<textarea name="hasil_lab">${esc(m.hasil_lab)}</textarea></label>
+      <label class="penuh">Catatan medis<textarea name="catatan">${esc(m.catatan)}</textarea></label>
+      <label class="penuh">Upload hasil (PDF/JPG/PNG, maks. 5 MB)<input type="file" id="berkas" accept=".pdf,.jpg,.jpeg,.png"></label>
+      ${m.file_nama ? `<div class="penuh"><button type="button" class="kecil luar" id="ambil">Unduh ${esc(m.file_nama)}</button></div>` : ''}
+    </div>`,
+  async d => {
+    const f = $('#berkas').files[0];
+    let file = null;
+    if (f) {
+      if (f.size > 5 * 1024 * 1024) throw new Error('File maksimal 5 MB');
+      const url = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(f); });
+      file = { nama: f.name, tipe: f.type, base64: url.split(',')[1] };
+    }
+    await api('medisSimpan', { data: { ...d, mcu_id: mcu.id }, file });
+    return 'Data medis tersimpan';
+  });
+  const b = $('#ambil');
+  if (b) b.onclick = coba(async () => {
+    const f = await api('medisFile', { mcu_id: mcu.id });
+    unduh(new Blob([Uint8Array.from(atob(f.base64), c => c.charCodeAt(0))], { type: f.tipe }), f.nama);
+  });
+}
+
+/* ---------- Laporan ---------- */
+async function laporan() {
+  const d = await api('dashboard');
+  return () => {
+    const tabel = (kepala, baris) => `<div class="tabel"><table><thead><tr>${kepala.map(k => `<th>${k}</th>`).join('')}</tr></thead><tbody>${baris.map(b => `<tr>${b.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${kepala.length}" class="redup">Belum ada data</td></tr>`}</tbody></table></div>`;
+    $('main').innerHTML = `<div class="kepala"><h1>Health Report</h1><div class="aksi"><button onclick="print()">Cetak / simpan PDF</button></div></div>
+    <p class="redup">Dicetak ${new Date().toLocaleDateString('id-ID')}${user.role === 'DEPT_HEAD' ? ' · Departemen ' + esc(user.departemen) : ''} · hanya data agregat</p>
+    <h3>Ringkasan</h3>${tabel(['Indikator', 'Nilai'], [['Total pekerja aktif', d.total_pekerja], ['Cakupan HRA', d.cakupan_hra + '%'], ['Kepatuhan MCU', d.kepatuhan_mcu + '%'], ['MCU belum / lewat', d.mcu.belum], ['MCU jatuh tempo 30 hari', d.mcu.jatuh_tempo], ['Tindak lanjut terbuka', d.tindak_lanjut.terbuka], ['Tindak lanjut lewat tenggat', d.tindak_lanjut.lewat], ['Risiko tinggi', d.risiko.Tinggi], ['Risiko ekstrem', d.risiko.Ekstrem]])}
+    <br><h3>Realisasi program</h3>${tabel(['Program', 'Target', 'Realisasi', 'Capaian'], d.program.map(p => [p.nama, p.target, p.realisasi, p.capaian + '%']))}`;
+  };
+}
+
+/* ---------- Awal ---------- */
+(async () => {
+  if (!token) return formMasuk();
+  try { user = await api('me'); mulai(); } catch (e) { keluar(); toast(e.message, true); }
+})();
+</script>
+</body>
+</html>
