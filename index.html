@@ -157,7 +157,7 @@ button,.tombol{border-radius:12px}input,select,textarea{border-radius:12px}
 // Jika dibuka dari Apps Script, biarkan apa adanya.
 window.CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycby_ZQzzWTQxKAF-s1sJNBwj475nJ-ROfkT-YabJCehbqubjI3iiCK0UN2nOWwTsFqEK/exec',
-  APP_VERSION: '0.8.1-dev'
+  APP_VERSION: '0.9.0-dev'
 };
 </script>
 <!-- config.js (opsional) menyimpan URL agar tidak hilang saat index.html diperbarui -->
@@ -763,6 +763,7 @@ async function halamanTabel(kunci) {
     $('main').innerHTML = `<div class="kepala"><h1>${esc(h.judul)}</h1><div class="aksi">
       <input class="cari" type="search" placeholder="Cari nama…" aria-label="Cari">
       ${tulis ? '<button data-a="baru">+ Tambah</button>' : ''}
+      ${tulis && tabel === 'Pekerja' ? '<button class="luar" data-a="template">⬇ Template Excel</button><button class="luar" data-a="impor">⬆ Impor Excel</button>' : ''}
       ${tabel === 'MCU' && ['PETUGAS_KESEHATAN', 'HRGA'].includes(user.role) ? '<button class="luar" data-a="jadwal">Buat jadwal otomatis</button>' : ''}
       ${tabel === 'Program' ? '<button class="luar" data-a="ke-kegiatan">Realisasi kegiatan</button>' : ''}
       ${tabel === 'Kegiatan' ? '<button class="luar" data-a="ke-program">← Program</button>' : ''}
@@ -796,6 +797,8 @@ async function halamanTabel(kunci) {
       if (a === 'riwayat') return formRiwayat(r.nik);
       if (a === 'foto') return formFoto(r);
       if (a === 'medis') return formMedis(r);
+      if (a === 'template') return unduh(templatePekerja(), 'Template Data Karyawan.xlsx');
+      if (a === 'impor') return pilihExcel(rows);
       if (a === 'csv') return unduhCsv(h.judul, tabel, kolom, tersaring, peta);
       const data = { id: r?.id };
       if (a === 'hapus' && !confirm('Hapus data ini?')) return;
@@ -822,6 +825,146 @@ function unduh(blob, nama) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = nama; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------- Impor Data Karyawan dari Excel ---------- */
+const KOLOM_IMPOR = [['nik', 'NIK'], ['nama', 'Nama'], ['departemen', 'Departemen'], ['jabatan', 'Jabatan'], ['lokasi', 'Lokasi Kerja'], ['tanggal_masuk', 'Tanggal Masuk'], ['aktif', 'Aktif']];
+
+function templatePekerja() {
+  const kolomXml = n => `<cols>${n.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" style="1" customWidth="1"/>`).join('')}</cols>`;
+  const lembar = (lebar, baris) => `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${kolomXml(lebar)}<sheetData>${baris.map((b, i) => `<row r="${i + 1}">${b.map((t, j) => `<c r="${'ABCDEFG'[j]}${i + 1}" s="${i ? 1 : 2}" t="inlineStr"><is><t>${esc(t)}</t></is></c>`).join('')}</row>`).join('')}</sheetData></worksheet>`;
+  const petunjuk = [['Kolom', 'Wajib?', 'Cara isi', 'Contoh'],
+    ['NIK', 'Ya', 'Nomor induk karyawan, tidak boleh sama', '00123'], ['Nama', 'Ya', 'Nama lengkap', 'Budi Santoso'],
+    ['Departemen', 'Ya', 'Tulis seragam (jangan campur singkatan)', 'Produksi'], ['Jabatan', 'Ya', 'Jabatan kerja', 'Operator Dump Truck'],
+    ['Lokasi Kerja', 'Tidak', 'Pit, workshop, kantor, dll.', 'Pit A'], ['Tanggal Masuk', 'Tidak', 'Tanggal/bulan/tahun', '15/03/2024'], ['Aktif', 'Tidak', 'ya atau tidak (kosong = ya)', 'ya'],
+    ['Catatan', '', 'Isi data di lembar "Pekerja" mulai baris 2. Jangan ubah judul kolom.', '']];
+  const ns = 'http://schemas.openxmlformats.org', rel = ns + '/officeDocument/2006/relationships', tipe = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  const blob = zip([
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="${ns}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${tipe}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${tipe}styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${tipe}worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="${tipe}worksheet+xml"/></Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="${ns}/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="${ns}/spreadsheetml/2006/main" xmlns:r="${rel}"><sheets><sheet name="Pekerja" sheetId="1" r:id="rId1"/><sheet name="Petunjuk" sheetId="2" r:id="rId2"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="${ns}/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${rel}/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
+    // gaya 1 = format teks (nol di depan NIK tidak hilang), gaya 2 = judul tebal berwarna
+    ['xl/styles.xml', `<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="${ns}/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF006D77"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf numFmtId="49" applyNumberFormat="1"/><xf numFmtId="49" fontId="1" fillId="2" applyNumberFormat="1" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`],
+    ['xl/worksheets/sheet1.xml', lembar([16, 28, 18, 24, 18, 16, 8], [KOLOM_IMPOR.map(k => k[1])])],
+    ['xl/worksheets/sheet2.xml', lembar([16, 10, 62, 22], petunjuk)]
+  ]);
+  return new Blob([blob], { type: tipe + 'sheet' });
+}
+
+async function bukaZip(buf) {
+  const d = new DataView(buf), u = new Uint8Array(buf), teks = new TextDecoder();
+  let e = u.length - 22;
+  while (e >= 0 && d.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('File bukan Excel .xlsx');
+  const isi = {};
+  for (let i = 0, p = d.getUint32(e + 16, true); i < d.getUint16(e + 10, true); i++) {
+    const cara = d.getUint16(p + 10, true), ukuran = d.getUint32(p + 20, true), pn = d.getUint16(p + 28, true), lok = d.getUint32(p + 42, true);
+    const nama = teks.decode(u.subarray(p + 46, p + 46 + pn));
+    const mulai = lok + 30 + d.getUint16(lok + 26, true) + d.getUint16(lok + 28, true);
+    isi[nama] = async () => {
+      const data = u.subarray(mulai, mulai + ukuran);
+      if (!cara) return teks.decode(data);
+      if (!window.DecompressionStream) throw new Error('Browser ini terlalu lama untuk membaca Excel. Perbarui Chrome/Safari.');
+      return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    };
+    p += 46 + pn + d.getUint16(p + 30, true) + d.getUint16(p + 32, true);
+  }
+  return isi;
+}
+
+async function bacaExcel(file) {
+  if (file.size > 5 * 1024 * 1024) throw new Error('File terlalu besar (maksimal 5 MB)');
+  const z = await bukaZip(await file.arrayBuffer());
+  const xml = async n => z[n] ? new DOMParser().parseFromString(await z[n](), 'application/xml') : null;
+  const semua = (el, t) => Array.from(el.getElementsByTagNameNS('*', t));
+  const buku = await xml('xl/workbook.xml'), kait = await xml('xl/_rels/workbook.xml.rels');
+  if (!buku || !kait) throw new Error('File bukan Excel .xlsx');
+  const lembar = semua(buku, 'sheet'), pilih = lembar.find(s => s.getAttribute('name') === 'Pekerja') || lembar[0];
+  const rid = pilih.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+  const tujuan = semua(kait, 'Relationship').find(r => r.getAttribute('Id') === rid).getAttribute('Target').replace(/^\/?(xl\/)?/, '');
+  const bersama = await xml('xl/sharedStrings.xml');
+  const daftar = bersama ? semua(bersama, 'si').map(si => semua(si, 't').map(t => t.textContent).join('')) : [];
+  return semua(await xml('xl/' + tujuan), 'row').map(row => {
+    const hasil = [];
+    let urut = 0;
+    for (const c of semua(row, 'c')) {
+      const huruf = (c.getAttribute('r') || '').replace(/\d/g, '');
+      const i = huruf ? [...huruf].reduce((n, h) => n * 26 + h.charCodeAt(0) - 64, 0) - 1 : urut;
+      urut = i + 1;
+      const t = c.getAttribute('t'), v = semua(c, 'v')[0]?.textContent ?? '';
+      hasil[i] = (t === 's' ? daftar[v] : t === 'inlineStr' ? semua(c, 't').map(x => x.textContent).join('') : v).trim();
+    }
+    return { nomor: Number(row.getAttribute('r')), sel: hasil };
+  });
+}
+
+function tanggalExcel(v) {
+  if (!v) return '';
+  const jadi = (y, m, d) => {
+    const t = new Date(Date.UTC(y, m - 1, d));
+    return t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? t.toISOString().slice(0, 10) : null;
+  };
+  let m;
+  if (/^\d{5}(\.\d+)?$/.test(v)) return new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(v)) * 86400000).toISOString().slice(0, 10);
+  if ((m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) return jadi(+m[1], +m[2], +m[3]);
+  if ((m = v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/))) return jadi(+m[3], +m[2], +m[1]);
+  return null;
+}
+
+function periksaImpor(baris) {
+  const rapi = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+  const alias = { nik: 'nik', nikkaryawan: 'nik', nama: 'nama', departemen: 'departemen', dept: 'departemen', jabatan: 'jabatan', lokasi: 'lokasi', lokasikerja: 'lokasi', tanggalmasuk: 'tanggal_masuk', aktif: 'aktif' };
+  const kepala = baris.findIndex(b => ['nik', 'nama'].every(k => b.sel.some(s => alias[rapi(s)] === k)));
+  if (kepala < 0) throw new Error('Judul kolom NIK dan Nama tidak ditemukan. Gunakan Template Excel.');
+  const peta = baris[kepala].sel.map(s => alias[rapi(s)]);
+  const rows = [], galat = [], sudah = new Set();
+  for (const b of baris.slice(kepala + 1)) {
+    if (!b.sel.some(Boolean)) continue;
+    const o = {};
+    peta.forEach((k, i) => { if (k) o[k] = b.sel[i] || ''; });
+    if (/^\d+(\.\d+)?e\+?\d+$/i.test(o.nik)) o.nik = BigInt(Math.round(Number(o.nik))).toString();
+    const tgl = tanggalExcel(o.tanggal_masuk), aktif = (o.aktif || '').toLowerCase();
+    const salah = !o.nik ? 'NIK kosong' : sudah.has(o.nik) ? 'NIK ganda di file' : tgl === null ? 'Tanggal Masuk tidak dikenali (pakai 15/03/2024)'
+      : aktif && !YA.includes(aktif) ? 'Kolom Aktif harus ya atau tidak' : '';
+    if (salah) { galat.push(`Baris ${b.nomor}: ${salah}`); continue; }
+    sudah.add(o.nik);
+    rows.push({ ...o, tanggal_masuk: tgl, aktif, _baris: b.nomor });
+  }
+  return { rows, galat };
+}
+
+function pilihExcel(lama) {
+  if (!navigator.onLine) return toast('Impor Excel perlu sinyal internet', true);
+  const f = document.createElement('input');
+  f.type = 'file'; f.accept = '.xlsx';
+  f.onchange = coba(async () => {
+    if (!f.files[0]) return;
+    const { rows, galat } = periksaImpor(await bacaExcel(f.files[0]));
+    const nik = new Set(lama.map(r => String(r.nik)));
+    const siap = rows.filter(r => {
+      const kurang = !nik.has(r.nik) && ['nama', 'departemen', 'jabatan'].filter(k => !r[k]);
+      if (kurang?.length) galat.push(`Baris ${r._baris}: ${kurang.join(', ')} kosong`);
+      return !kurang?.length;
+    });
+    if (siap.length > 5000) throw new Error('Maksimal 5000 baris per impor');
+    const baru = siap.filter(r => !nik.has(r.nik)).length;
+    dialog(`<h3>Periksa sebelum impor</h3><p><b>${baru}</b> karyawan baru · <b>${siap.length - baru}</b> diperbarui · <b>${galat.length}</b> baris dilewati</p>
+      ${galat.length ? `<div class="teks-merah">${galat.slice(0, 20).map(esc).join('<br>')}${galat.length > 20 ? `<br>…dan ${galat.length - 20} lainnya` : ''}</div>` : ''}
+      <div class="tabel"><table><thead><tr>${KOLOM_IMPOR.slice(0, 4).map(k => `<th>${k[1]}</th>`).join('')}</tr></thead><tbody>${siap.slice(0, 5).map(r => `<tr>${KOLOM_IMPOR.slice(0, 4).map(k => `<td>${esc(r[k[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="redup">Tekan Simpan untuk mengimpor ${siap.length} baris.</p>`, siap.length ? async () => {
+      let tambah = 0, ubah = 0, tolak = 0;
+      for (let i = 0; i < siap.length; i += 500) {
+        let h;
+        try { h = await api('imporPekerja', { rows: siap.slice(i, i + 500).map(({ _baris, ...r }) => r) }); }
+        catch (e) { throw new Error(e.message === 'Aksi tidak dikenal' ? 'Code.gs di Apps Script belum diperbarui ke 0.9.0 (lalu Deploy versi baru)' : `${e.message}. ${i} baris sudah masuk; impor ulang aman.`); }
+        tambah += h.baru; ubah += h.diubah; tolak += h.galat.length;
+      }
+      tampil();
+      return `Impor selesai: ${tambah} baru, ${ubah} diperbarui${tolak ? `, ${tolak} ditolak` : ''}`;
+    } : null);
+  });
+  f.click();
 }
 
 /* ---------- Dialog & form ---------- */
