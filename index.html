@@ -143,6 +143,10 @@ button,.tombol{border-radius:12px}input,select,textarea{border-radius:12px}
 @keyframes denyut{50%{opacity:.6}}
 .masuk .pasang-masuk{background:#fff;color:#0f6b5c;border:1px solid #0f6b5c;margin-top:10px}
 @media print{.mik{display:none}}
+.bermata{display:block;position:relative}.bermata>input{padding-right:48px!important}
+.mata,.masuk .mata,.medan .mata{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;height:40px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;color:#0f6b5c;border:0}
+.mata svg{width:22px;height:22px}
+.bermata>input::-ms-reveal{display:none}
 </style>
 </head>
 <body>
@@ -153,7 +157,7 @@ button,.tombol{border-radius:12px}input,select,textarea{border-radius:12px}
 // Jika dibuka dari Apps Script, biarkan apa adanya.
 window.CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycby_ZQzzWTQxKAF-s1sJNBwj475nJ-ROfkT-YabJCehbqubjI3iiCK0UN2nOWwTsFqEK/exec',
-  APP_VERSION: '0.8.0-dev'
+  APP_VERSION: '0.8.1-dev'
 };
 </script>
 <!-- config.js (opsional) menyimpan URL agar tidak hilang saat index.html diperbarui -->
@@ -509,7 +513,7 @@ function formMasuk() {
   $('.pasang-masuk')?.addEventListener('click', coba(pasang));
   $('form.masuk').onsubmit = coba(async e => {
     e.preventDefault();
-    const b = $('button', e.target); b.disabled = true;
+    const b = $('button:not([type=button])', e.target); b.disabled = true;
     try {
       await masuk(Object.fromEntries(new FormData(e.target)));
     } finally { b.disabled = false; }
@@ -590,6 +594,25 @@ function selesaiRekam(rek) {
   if (dengar?.rek !== rek) return;
   dengar.tombol.classList.remove('aktif'); dengar = null;
 }
+const mata = coret => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>${coret ? '<path d="M4 4l16 16"/>' : ''}</svg>`;
+function pasangMata() {
+  for (const el of document.querySelectorAll('input[type=password]:not([data-mata])')) {
+    el.dataset.mata = '1';
+    const bungkus = document.createElement('span'), b = document.createElement('button');
+    bungkus.className = 'bermata'; b.type = 'button'; b.className = 'mata';
+    const atur = lihat => {
+      el.type = lihat ? 'text' : 'password'; b.innerHTML = mata(lihat);
+      b.setAttribute('aria-pressed', lihat); b.setAttribute('aria-label', lihat ? 'Sembunyikan password' : 'Tampilkan password');
+    };
+    atur(false);
+    // kolom password yang sedang diintip tidak boleh ikut mendapat mikrofon
+    el.dataset.suara = '1'; el.autocapitalize = 'off'; el.spellcheck = false;
+    b.onclick = e => { e.preventDefault(); atur(el.type === 'password'); };
+    el.form?.addEventListener('submit', () => atur(false));
+    el.before(bungkus); bungkus.append(el, b);
+  }
+}
+new MutationObserver(pasangMata).observe(document.body, { childList: true, subtree: true });
 new MutationObserver(pasangMik).observe(document.body, { childList: true, subtree: true });
 $('#modal').addEventListener('close', () => dengar?.rek.abort());
 
