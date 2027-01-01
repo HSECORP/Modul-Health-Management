@@ -147,6 +147,55 @@ button,.tombol{border-radius:12px}input,select,textarea{border-radius:12px}
 .mata,.masuk .mata,.medan .mata{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;height:40px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;color:#0f6b5c;border:0}
 .mata svg{width:22px;height:22px}
 .bermata>input::-ms-reveal{display:none}
+/* ---- tampilan 0.10: kepala atas, sidebar, kartu teal ---- */
+:root{--atas:68px}
+body{background:#eef3f5}
+.tata{display:flex;flex-direction:column;min-height:100vh}
+.atas{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-height:var(--atas);padding:8px 18px;background:linear-gradient(90deg,#14546a,#1d6f82);color:#fff}
+.atas .logo{margin:0;width:222px}
+.pilih-site{display:flex;align-items:center;gap:8px;background:#ffffff1c;border-radius:10px;padding:5px 12px;font-size:12px}
+.atas .pilih-site select{width:auto;max-width:250px;border:0;background:transparent;color:#fff;font-weight:700;padding:5px}.pilih-site option{color:#1d2b28}
+.atas #status{padding:0;flex:1;justify-content:flex-start;align-items:center}
+.atas .lencana.siapkan,.atas .lencana.pasang{background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:8px;padding:8px 14px}
+.kanan{display:flex;align-items:center;gap:12px}#jam{font-size:12px;font-weight:600;text-align:right;line-height:1.3}
+#kunci{background:transparent;border:0;padding:6px}#kunci svg{width:22px;height:22px;display:block}
+.bulat{width:38px;height:38px;border-radius:50%;background:#fff;color:#14546a;display:grid;place-items:center;font-weight:800;flex:none}
+.badan{display:flex;flex:1;min-width:0}
+nav{display:flex;flex-direction:column;gap:4px;width:258px;height:auto;min-height:calc(100vh - var(--atas));position:static;background:#175a70;padding:14px 12px}
+nav a{border-radius:8px;font-weight:600}nav a[hidden]{display:none}
+#carimenu{background:#ffffff1c;border:1px solid #ffffff40;color:#fff;border-radius:8px;margin-bottom:6px}#carimenu::placeholder{color:#cfe3e8}
+.akun{margin-top:auto;display:flex;gap:10px;align-items:center;background:#ffffff1c;border-radius:10px;padding:10px;color:#fff;font-size:12px}
+nav .akun a{display:inline;padding:0;background:none;box-shadow:none;color:#bfe6ee;text-decoration:underline}
+.remah{background:#0d3b4c;color:#fff;font-weight:700;font-size:13px;padding:9px 26px}
+main{padding:22px 26px 110px}
+.utama{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;color:var(--teks);border:1px solid var(--garis);border-radius:12px;padding:18px 20px;box-shadow:0 4px 14px #14546a12}
+.utama::after{display:none}.utama h1{font-size:24px;margin:8px 0 2px}
+.tenggat{background:#ffedd8;color:#b8430a;border-radius:8px;padding:10px 16px;font-size:12px}.tenggat b{font-size:14px}
+.kpi-baris{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:#1d6f82;color:#fff;border-radius:12px;padding:18px;border-bottom:8px solid #0d3b4c;font-weight:600}
+.kpi .nilai{font-size:36px;font-weight:800;margin:10px 0}.kpi small{font-size:14px}.kpi .ket{font-size:12px;font-weight:400;margin-top:10px}
+.garis{height:9px;border-radius:5px;background:#ffffff4d;overflow:hidden}.garis i{display:block;height:100%;background:#fff}
+.chip{display:flex;gap:6px}.chip span{flex:1;text-align:center;border-radius:6px;padding:5px;font-size:11px}.chip b{display:block;font-size:14px}
+.c1{background:#ffe0e0;color:#a11b1b}.c2{background:#ffead3;color:#a84a00}.c3{background:#e0f5e5;color:#1f6b36}
+.per-site{margin-bottom:18px}.elemen{background:#f3f8f9;border-radius:8px;padding:12px;margin-top:10px}
+.elemen>div:first-child{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
+.elemen .garis{background:#dde9ec}.elemen .garis i{background:#0d4a5e}.elemen p{margin:8px 0 0;color:#c2460b;font-size:12px}
+.elemen.rendah{background:#ffedd8}.elemen.rendah .garis i{background:#f26a1b}
+.kartu,.tabel{border-radius:12px}
+.bawah{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:6;width:min(460px,calc(100% - 20px));background:#fffffff5;border:1px solid var(--garis);border-radius:26px;box-shadow:0 10px 30px #0003;padding:8px 4px}
+.bawah a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:#5b7078;text-decoration:none;font-size:11px;font-weight:600}
+.bawah svg{width:44px;height:28px;padding:4px 12px;border-radius:99px}.bawah a.aktif{color:#1d6f82}.bawah a.aktif svg{background:#d8ecef}
+@media(min-width:861px){.cepat{display:none}}
+@media(max-width:860px){
+  .atas{gap:8px;padding:8px 10px}.atas .logo{width:auto;flex:1}.atas .logo i{width:36px;height:36px}
+  .kanan .nama,#jam,.kanan .bulat{display:none}
+  .pilih-site{order:3;width:100%}.atas .pilih-site select{flex:1;max-width:none}
+  .atas #status{order:4;flex-basis:100%;padding:0}
+  .badan{display:block}
+  nav{display:none;position:fixed;inset:0 0 82px 0;width:auto;min-height:0;overflow:auto;z-index:5}nav.buka{display:flex}
+  main{padding:12px 12px 100px}.remah{padding:8px 14px}
+}
+@media print{.atas,.remah,.bawah{display:none}.kpi{color:#000;background:none;border:1px solid #999}}
 </style>
 </head>
 <body>
@@ -157,7 +206,7 @@ button,.tombol{border-radius:12px}input,select,textarea{border-radius:12px}
 // Jika dibuka dari Apps Script, biarkan apa adanya.
 window.CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycby_ZQzzWTQxKAF-s1sJNBwj475nJ-ROfkT-YabJCehbqubjI3iiCK0UN2nOWwTsFqEK/exec',
-  APP_VERSION: '0.9.0-dev'
+  APP_VERSION: '0.10.0-dev'
 };
 </script>
 <!-- config.js (opsional) menyimpan URL agar tidak hilang saat index.html diperbarui -->
@@ -172,6 +221,7 @@ const store = {
   del(k) { try { sessionStorage.removeItem(k); } catch {} }
 };
 let token = store.get('token'), user = null, halaman = location.hash.slice(1);
+let siteAktif = '', daftarSite = []; // '' = semua site
 
 /* ---------- Penyimpanan di HP (untuk offline) ---------- */
 const simpan_ = {
@@ -205,7 +255,7 @@ const uuid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000
 /* ---------- API ---------- */
 class TanpaSinyal extends Error {}
 async function kirim(badan) {
-  const isi = JSON.stringify(badan);
+  const isi = JSON.stringify({ site: siteAktif, ...badan }); // server menyaring data menurut site
   let r;
   if (window.google?.script?.run) {
     r = JSON.parse(await new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(e => no(new TanpaSinyal(e.message))).panggil(isi)));
@@ -226,7 +276,7 @@ async function kirim(badan) {
 
 const BACA = ['list', 'dashboard', 'fatigueList', 'foto', 'riwayat'];
 const bisaDiantre = (action, b) => ['fatigueSimpan', 'fatigueHapus', 'fotoSimpan'].includes(action) || (['simpan', 'hapus'].includes(action) && b.tabel !== 'Users');
-const kunciCache = (action, body) => `${user.username}|${action}|${JSON.stringify(body)}`;
+const kunciCache = (action, body) => `${user.username}|${action}|${JSON.stringify(body)}|${siteAktif}`;
 
 async function api(action, body = {}) {
   try {
@@ -276,7 +326,7 @@ async function apiBaca(action, body) {
 
 /* Data yang belum terkirim tetap ditampilkan di daftar. */
 async function gabungAntrean(action, body, data) {
-  const antre = (await antreanSaya()).filter(a => !a.galat);
+  const antre = (await antreanSaya()).filter(a => !a.galat && (!siteAktif || [undefined, '', siteAktif].includes(a.body.data?.site || a.body.header?.site || a.body.site)));
   if (action === 'list') {
     let rows = [...data];
     const daftar = body.tabel === 'Kunjungan' ? await db('cache', 'readonly', s => s.get(kunciCache('list', { tabel: 'Pekerja' }))) || [] : [];
@@ -312,6 +362,7 @@ async function gabungAntrean(action, body, data) {
 
 async function apiTulis(action, body) {
   body = structuredClone(body);
+  body.site = siteAktif; // site saat data diinput, ikut tersimpan di antrean
   const item = { action, body, username: user.username, opId: uuid(), waktu: new Date().toLocaleString('id-ID') };
   // data baru diberi ID dari HP, sehingga data lain bisa merujuk walau belum terkirim
   if (action === 'simpan' && !body.data.id) { body.data.id = uuid(); body.baru = true; }
@@ -439,8 +490,9 @@ const KATEGORI = ['Fisik', 'Kimia', 'Biologi', 'Ergonomi', 'Psikososial', 'Lingk
 const SKALA = ['1', '2', '3', '4', '5'];
 const YA = ['ya', 'tidak'];
 const F = {
-  Pekerja: [['nik', 'NIK karyawan', , , 1], ['nama', 'Nama', , , 1], ['departemen', 'Departemen', , , 1], ['jabatan', 'Jabatan', , , 1], ['lokasi', 'Lokasi kerja'], ['tanggal_masuk', 'Tanggal masuk', 'date'], ['aktif', 'Aktif', 'select', YA]],
-  HRA: [['departemen', 'Departemen', , , 1], ['jabatan', 'Jabatan', , , 1], ['aktivitas', 'Aktivitas', , , 1], ['lokasi', 'Lokasi kerja (pit, workshop, plant…)'],
+  Site: [['nama', 'Nama site', , , 1], ['aktif', 'Aktif', 'select', ['ya', 'tidak']]],
+  Pekerja: [['site', 'Site', 'site', , 1], ['nik', 'NIK karyawan', , , 1], ['nama', 'Nama', , , 1], ['departemen', 'Departemen', , , 1], ['jabatan', 'Jabatan', , , 1], ['lokasi', 'Lokasi kerja'], ['tanggal_masuk', 'Tanggal masuk', 'date'], ['aktif', 'Aktif', 'select', YA]],
+  HRA: [['site', 'Site', 'site', , 1], ['departemen', 'Departemen', , , 1], ['jabatan', 'Jabatan', , , 1], ['aktivitas', 'Aktivitas', , , 1], ['lokasi', 'Lokasi kerja (pit, workshop, plant…)'],
     ['kategori', 'Kategori bahaya', 'select', KATEGORI, 1], ['bahaya', 'Faktor bahaya', , , 1], ['sumber', 'Sumber paparan'], ['dampak', 'Dampak kesehatan'],
     ['durasi', 'Durasi paparan'], ['frekuensi', 'Frekuensi paparan'], ['jumlah_terpapar', 'Jumlah pekerja terpapar', 'number'], ['intensitas', 'Intensitas paparan'], ['pengendalian_ada', 'Pengendalian yang ada', 'textarea'],
     ['l_awal', 'Kemungkinan awal (1-5)', 'select', SKALA, 1], ['s_awal', 'Keparahan awal (1-5)', 'select', SKALA, 1],
@@ -452,18 +504,18 @@ const F = {
     ['pembatasan', 'Pembatasan kerja (tanpa diagnosis!)', 'textarea'], ['tgl_berikutnya', 'MCU berikutnya (diisi dokter)', 'date'], ['pemeriksaan', 'Pemeriksaan sesuai HRA (terisi otomatis)', 'textarea']],
   TindakLanjut: [['nik', 'Pekerja', 'pekerja', , 1], ['jenis', 'Jenis', 'select', ['Pemeriksaan lanjutan', 'Rujukan', 'Pengendalian paparan', 'Penyesuaian pekerjaan'], 1],
     ['uraian', 'Uraian administratif (jangan tulis diagnosis)', 'textarea', , 1], ['pic', 'PIC'], ['jatuh_tempo', 'Jatuh tempo', 'date', , 1], ['status', 'Status', 'select', ['Terbuka', 'Proses', 'Selesai']]],
-  Program: [['nama', 'Nama program', 'saran', ['Pengendalian kelelahan kerja', 'Pengendalian tekanan panas', 'Pengendalian kebisingan', 'Pengendalian debu dan gangguan pernapasan', 'Program ergonomi kerja', 'Promosi perilaku hidup bersih dan sehat', 'Pencegahan penyakit menular', 'Pengendalian penyakit akibat kerja', 'Program gizi dan hidrasi', 'Kesehatan mental dan psikososial', 'Pertolongan pertama dan kesiapsiagaan medis', 'Sanitasi dan higiene industri'], 1],
+  Program: [['site', 'Site', 'site', , 1], ['nama', 'Nama program', 'saran', ['Pengendalian kelelahan kerja', 'Pengendalian tekanan panas', 'Pengendalian kebisingan', 'Pengendalian debu dan gangguan pernapasan', 'Program ergonomi kerja', 'Promosi perilaku hidup bersih dan sehat', 'Pencegahan penyakit menular', 'Pengendalian penyakit akibat kerja', 'Program gizi dan hidrasi', 'Kesehatan mental dan psikososial', 'Pertolongan pertama dan kesiapsiagaan medis', 'Sanitasi dan higiene industri'], 1],
     ['departemen', 'Departemen (kosong = semua)'], ['tujuan', 'Tujuan', 'textarea'], ['sasaran', 'Sasaran'], ['indikator', 'Indikator'], ['pic', 'PIC'], ['mulai', 'Mulai', 'date', , 1], ['selesai', 'Selesai', 'date', , 1],
     ['anggaran', 'Anggaran (Rp)', 'number'], ['target', 'Target jumlah kegiatan', 'number', , 1], ['status', 'Status', 'select', ['Draft', 'Disetujui', 'Berjalan', 'Selesai', 'Batal']], ['hra_nomor', 'Nomor HRA dasar program'], ['evaluasi', 'Evaluasi efektivitas', 'textarea'], ['rekomendasi', 'Rekomendasi perbaikan', 'textarea']],
   Kegiatan: [['program_id', 'Program', 'program', , 1], ['tanggal', 'Tanggal', 'date', , 1], ['materi', 'Materi / kegiatan', 'textarea', , 1], ['jumlah_peserta', 'Jumlah peserta', 'number'], ['hasil', 'Hasil', 'textarea'], ['bukti_url', 'Link bukti (foto/daftar hadir di Drive)', 'url']],
-  Inspeksi: [['tanggal', 'Tanggal', 'date', , 1], ['departemen', 'Departemen'], ['lokasi', 'Lokasi', , , 1], ['parameter', 'Parameter', 'saran', ['Kebisingan', 'Debu respirabel', 'Iklim kerja (ISBB)', 'Pencahayaan', 'Getaran', 'Kualitas air', 'Sanitasi'], 1],
+  Inspeksi: [['site', 'Site', 'site', , 1], ['tanggal', 'Tanggal', 'date', , 1], ['departemen', 'Departemen'], ['lokasi', 'Lokasi', , , 1], ['parameter', 'Parameter', 'saran', ['Kebisingan', 'Debu respirabel', 'Iklim kerja (ISBB)', 'Pencahayaan', 'Getaran', 'Kualitas air', 'Sanitasi'], 1],
     ['hasil', 'Hasil ukur (angka)', 'number', , 1], ['satuan', 'Satuan'], ['batas_min', 'Batas minimum (NAB/standar)', 'number'], ['batas_maks', 'Batas maksimum (NAB/standar)', 'number'], ['tindakan', 'Tindakan', 'textarea'], ['petugas', 'Petugas']],
   Kunjungan: [['nik', 'Nama pekerja', 'pekerja', , 1], ['tanggal', 'Tanggal', 'date', , 1], ['jam', 'Jam', 'time', , 1], ['keluhan', 'Keluhan', 'textarea', , 1],
     ['tekanan_darah', 'Tekanan darah (mmHg)'], ['nadi', 'Nadi (x/menit)'], ['pernafasan', 'Pernafasan (x/menit)'], ['suhu', 'Suhu (°C)'], ['spo2', 'SpO2 (%)'],
     ['diagnosa', 'Diagnosa', 'textarea'], ['obat', 'Obat yang diberikan (nama, dosis, jumlah)', 'textarea'],
     ['tindakan', 'Tindak lanjut', 'select', ['Kembali bekerja', 'Istirahat di klinik', 'Dipulangkan', 'Dirujuk']], ['petugas', 'Petugas pemeriksa']],
   Users: [['username', 'Username', , , 1], ['nama', 'Nama', , , 1], ['role', 'Role', 'select', ['ADMIN', 'PETUGAS_KESEHATAN', 'DOKTER', 'HSE_OFFICER', 'HSE_SUPT', 'DEPT_HEAD', 'HRGA', 'MANAGEMENT', 'PEKERJA', 'PENGAWAS'], 1],
-    ['departemen', 'Departemen (wajib untuk Dept Head & Pengawas)'], ['nik', 'NIK karyawan (wajib untuk Pekerja)'], ['aktif', 'Aktif', 'select', YA], ['password_baru', 'Password sementara (isi untuk reset)', 'password']]
+    ['site', 'Site (kosong = semua site)', 'site'], ['departemen', 'Departemen (wajib untuk Dept Head & Pengawas)'], ['nik', 'NIK karyawan (wajib untuk Pekerja)'], ['aktif', 'Aktif', 'select', YA], ['password_baru', 'Password sementara (isi untuk reset)', 'password']]
 };
 
 /* ---------- Menu & hak akses (server tetap memeriksa ulang) ---------- */
@@ -473,21 +525,22 @@ const TULIS_HSE = ['PETUGAS_KESEHATAN', 'HSE_OFFICER'];
 const HALAMAN = {
   dashboard: { pendek: 'Beranda', judul: 'Health Dashboard', baca: [...HSE, 'DEPT_HEAD', 'HRGA', 'MANAGEMENT'] },
   hra: { pendek: 'HRA', judul: 'Health Risk Assessment', tabel: 'HRA', baca: [...HSE, 'DEPT_HEAD'], tulis: TULIS_HSE,
-    kolom: ['nomor', 'departemen', 'jabatan', 'aktivitas', 'bahaya', 'tingkat_awal', 'tingkat_sisa', 'status', 'catatan_review'] },
+    kolom: ['nomor', 'site', 'departemen', 'jabatan', 'aktivitas', 'bahaya', 'tingkat_awal', 'tingkat_sisa', 'status', 'catatan_review'] },
   mcu: { pendek: 'Surveillance', judul: 'Medical Surveillance', tabel: 'MCU', baca: [...MED, 'HRGA', 'DEPT_HEAD', 'PEKERJA'], tulis: [...MED, 'HRGA'],
     kolom: ['nomor', 'nik', 'nama', 'departemen', 'jenis', 'pemeriksaan', 'tgl_jadwal', 'status', 'kelayakan', 'pembatasan', 'tgl_berikutnya'], sembunyi: ['nomor'] },
   followup: { pendek: 'Follow Up', judul: 'Medical Follow Up', tabel: 'TindakLanjut', baca: [...MED, 'DEPT_HEAD'], tulis: MED, kolom: ['nik', 'nama', 'departemen', 'jenis', 'uraian', 'pic', 'jatuh_tempo', 'status'] },
-  program: { pendek: 'Program', judul: 'Health Program', tabel: 'Program', baca: [...HSE, 'DEPT_HEAD'], tulis: TULIS_HSE, kolom: ['nomor', 'nama', 'departemen', 'hra_nomor', 'mulai', 'selesai', 'target', 'status'] },
+  program: { pendek: 'Program', judul: 'Health Program', tabel: 'Program', baca: [...HSE, 'DEPT_HEAD'], tulis: TULIS_HSE, kolom: ['nomor', 'site', 'nama', 'departemen', 'hra_nomor', 'mulai', 'selesai', 'target', 'status'] },
   kegiatan: { judul: 'Realisasi Kegiatan', induk: 'program', tabel: 'Kegiatan', baca: [...HSE, 'DEPT_HEAD'], tulis: TULIS_HSE, kolom: ['tanggal', 'program_id', 'materi', 'jumlah_peserta', 'hasil', 'bukti_url'] },
-  inspeksi: { pendek: 'Inspeksi', judul: 'Health Inspection & Monitoring', tabel: 'Inspeksi', baca: HSE, tulis: TULIS_HSE, kolom: ['tanggal', 'lokasi', 'parameter', 'hasil', 'satuan', 'batas_min', 'batas_maks', 'kesimpulan', 'tindakan'] },
+  inspeksi: { pendek: 'Inspeksi', judul: 'Health Inspection & Monitoring', tabel: 'Inspeksi', baca: HSE, tulis: TULIS_HSE, kolom: ['tanggal', 'site', 'lokasi', 'parameter', 'hasil', 'satuan', 'batas_min', 'batas_maks', 'kesimpulan', 'tindakan'] },
   fatigue: { pendek: 'Fatigue', judul: 'Fatigue Check', baca: ['PETUGAS_KESEHATAN', 'DOKTER', 'HSE_OFFICER', 'HSE_SUPT', 'DEPT_HEAD', 'PENGAWAS'] },
   kunjungan: { pendek: 'Klinik', judul: 'Kunjungan Klinik P3K', tabel: 'Kunjungan', baca: MED, tulis: MED, kolom: ['tanggal', 'jam', 'nama', 'departemen', 'keluhan', 'diagnosa', 'obat', 'tindakan', 'petugas'] },
   raport: { pendek: 'Raport', judul: 'Raport Kesehatan', baca: MED },
   laporan: { pendek: 'Laporan', judul: 'Health Report', baca: [...HSE, 'DEPT_HEAD', 'MANAGEMENT'] },
-  pekerja: { pendek: 'Pekerja', judul: 'Data Pekerja', tabel: 'Pekerja', baca: ['ADMIN', 'HRGA', ...HSE], tulis: ['ADMIN', 'HRGA', 'DOKTER', 'PETUGAS_KESEHATAN', 'HSE_OFFICER'], kolom: ['nik', 'nama', 'departemen', 'jabatan', 'lokasi', 'tanggal_masuk', 'aktif'] },
-  pengguna: { pendek: 'Akun', judul: 'Pengguna', tabel: 'Users', baca: ['ADMIN'], tulis: ['ADMIN'], kolom: ['username', 'nama', 'role', 'departemen', 'nik', 'aktif'] }
+  pekerja: { pendek: 'Pekerja', judul: 'Data Pekerja', tabel: 'Pekerja', baca: ['ADMIN', 'HRGA', ...HSE], tulis: ['ADMIN', 'HRGA', 'DOKTER', 'PETUGAS_KESEHATAN', 'HSE_OFFICER'], kolom: ['nik', 'nama', 'site', 'departemen', 'jabatan', 'lokasi', 'tanggal_masuk', 'aktif'] },
+  pengguna: { pendek: 'Akun', judul: 'Pengguna', tabel: 'Users', baca: ['ADMIN'], tulis: ['ADMIN'], kolom: ['username', 'nama', 'role', 'site', 'departemen', 'nik', 'aktif'] },
+  site: { pendek: 'Site', judul: 'Daftar Site', tabel: 'Site', baca: ['ADMIN'], tulis: ['ADMIN'], kolom: ['nama', 'aktif'] }
 };
-const IKON = {"kunjungan": "M5 4h14v16H5zM12 8v8M8 12h8", "raport": "M6 3h12v18H6zM9 8h6M9 12h6M9 16l2 2 4-4", "fatigue": "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "dashboard": "M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z", "hra": "M12 3 2 21h20zM12 10v5M12 18v.5", "mcu": "M6 3v6a5 5 0 0 0 10 0V3M11 14v2a5 5 0 0 0 10 0v-2M21 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4", "followup": "M4 12a8 8 0 1 0 3-6M4 4v5h5M12 8v5l3 2", "program": "M12 21S3 15 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.500C21 15 12 21 12 21z", "kegiatan": "M9 4h6v3H9zM6 5H4v16h16V5h-2M8 14l3 3 5-6", "inspeksi": "M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM15 15l6 6", "laporan": "M6 3h9l4 4v14H6zM9 12h7M9 16h7", "pekerja": "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0", "pengguna": "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"};
+const IKON = {"site": "M4 21V5l8-2v18M12 9h8v12M3 21h18M8 8v.5M8 12v.5M8 16v.5M16 13v.5M16 17v.5", "kunjungan": "M5 4h14v16H5zM12 8v8M8 12h8", "raport": "M6 3h12v18H6zM9 8h6M9 12h6M9 16l2 2 4-4", "fatigue": "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "dashboard": "M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z", "hra": "M12 3 2 21h20zM12 10v5M12 18v.5", "mcu": "M6 3v6a5 5 0 0 0 10 0V3M11 14v2a5 5 0 0 0 10 0v-2M21 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4", "followup": "M4 12a8 8 0 1 0 3-6M4 4v5h5M12 8v5l3 2", "program": "M12 21S3 15 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.500C21 15 12 21 12 21z", "kegiatan": "M9 4h6v3H9zM6 5H4v16h16V5h-2M8 14l3 3 5-6", "inspeksi": "M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM15 15l6 6", "laporan": "M6 3h9l4 4v14H6zM9 12h7M9 16h7", "pekerja": "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0", "pengguna": "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"};
 const ikon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IKON[k]}"/></svg>`;
 const menuSaya = () => Object.keys(HALAMAN).filter(k => HALAMAN[k].baca.includes(user.role));
 const labelKolom = (tabel, k) => (F[tabel]?.find(f => f[0] === k)?.[1] || k.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())).replace(/ \(.*\)/, '');
@@ -539,7 +592,7 @@ let dengar = null; // { rek, tombol }
 
 function pasangMik() {
   for (const el of document.querySelectorAll(BISA_SUARA)) {
-    if (el.dataset.suara || el.readOnly || el.disabled || el.name === 'username') continue;
+    if (el.dataset.suara || el.readOnly || el.disabled || el.name === 'username' || el.id === 'carimenu') continue;
     el.dataset.suara = '1';
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'mik'; b.innerHTML = IKON_MIK;
@@ -616,11 +669,41 @@ new MutationObserver(pasangMata).observe(document.body, { childList: true, subtr
 new MutationObserver(pasangMik).observe(document.body, { childList: true, subtree: true });
 $('#modal').addEventListener('close', () => dengar?.rek.abort());
 
+/* ---------- Site ---------- */
+function isiSite() {
+  const el = $('#site'); if (!el) return;
+  const daftar = user.site ? [user.site] : daftarSite;
+  if (siteAktif && daftarSite.length && !daftarSite.includes(siteAktif)) siteAktif = user.site || '';
+  el.innerHTML = (user.site ? '' : '<option value="">Semua Site</option>') + daftar.map(n => `<option ${n === siteAktif ? 'selected' : ''}>${esc(n)}</option>`).join('');
+}
+async function muatSite() {
+  try {
+    const sebelum = siteAktif;
+    siteAktif = ''; // daftar site disimpan satu kali, tidak per site
+    const janji = api('list', { tabel: 'Site' });
+    siteAktif = sebelum;
+    daftarSite = (await janji).filter(s => s.aktif !== 'tidak').map(s => s.nama);
+    simpan_.set('sites', daftarSite); isiSite();
+  } catch (e) {
+    if (e.message === 'Tabel tidak dikenal') toast('Code.gs di Apps Script belum diperbarui ke 0.10.0', true);
+  }
+}
+function jamAtas() {
+  const el = $('#jam'); if (!el) return;
+  const d = new Date();
+  el.innerHTML = `${esc(d.toLocaleTimeString('id-ID'))}<br>${esc(d.toLocaleDateString('id-ID'))}`;
+}
+setInterval(jamAtas, 1000);
+
 /* ---------- Kerangka ---------- */
 function lencana() {
   const el = $('#status'); if (!el) return;
   const on = navigator.onLine && (token || !BISA_OFFLINE);
   el.innerHTML = `<span class="lencana ${on ? 'on' : 'off'}">● ${on ? 'Online' : 'Offline'}</span>${antreanJumlah || antreanGagal ? `<button class="lencana antre ${antreanGagal ? 'galat' : ''}">⇅ ${antreanJumlah} menunggu${antreanGagal ? ` · ${antreanGagal} gagal` : ''}</button>` : ''}${sudahTerpasang() ? '' : '<button type="button" class="lencana pasang">⬇ Pasang di HP</button>'}`;
+  if (BISA_OFFLINE && token) {
+    el.insertAdjacentHTML('beforeend', '<button type="button" class="lencana siapkan">☁ Siapkan offline</button>');
+    $('.siapkan', el).onclick = coba(async () => { sudahSiap = null; toast('Menyimpan data ke HP…'); await siapkanOffline(); toast(sudahSiap ? 'Data siap dipakai offline' : 'Belum berhasil, coba lagi saat sinyal baik', !sudahSiap); });
+  }
   $('.antre', el)?.addEventListener('click', coba(formAntrean));
   $('.pasang', el)?.addEventListener('click', coba(pasang));
 }
@@ -670,11 +753,25 @@ function mulai() {
   const menu = menuSaya(), utama = menu.filter(k => !HALAMAN[k].induk);
   if (!menu.includes(halaman)) halaman = menu[0];
   const bawah = ['dashboard', 'kunjungan', 'fatigue', 'mcu', 'pekerja', 'program', 'pengguna'].filter(k => utama.includes(k)).slice(0, 4);
-  $('#app').innerHTML = `<div class="tata"><nav><div class="logo"><i>+</i><div><div class="merek">SIMS Health</div><div class="versi">${esc(user.role.replace(/_/g, ' '))} · v${esc(CONFIG.APP_VERSION)}</div></div></div>
-    ${utama.map(k => `<a href="#${k}">${ikon(k)}${esc(HALAMAN[k].judul)}</a>`).join('')}
-    <a href="#" id="sandi">Ganti password</a><a href="#" id="keluar">Keluar (${esc(user.nama)})</a></nav>
-    <div class="isi"><div id="status"></div><main></main></div>
+  siteAktif = user.site || simpan_.get('site:' + user.username) || '';
+  daftarSite = simpan_.get('sites') || [];
+  const inisial = user.nama.split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase();
+  $('#app').innerHTML = `<div class="tata"><header class="atas"><div class="logo"><i>+</i><div><div class="merek">SIMS Health</div><div class="versi">v${esc(CONFIG.APP_VERSION)}</div></div></div>
+      <label class="pilih-site">Site: <select id="site" aria-label="Pilih site"></select></label><div id="status"></div>
+      <div class="kanan"><button type="button" id="kunci" aria-label="Ganti password" title="Ganti password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 12h10M18 12v4M22 12v3"/></svg></button><div id="jam"></div><span class="bulat">${esc(inisial)}</span><b class="nama">${esc(user.nama)}</b></div></header>
+    <div class="badan"><nav><input type="search" id="carimenu" placeholder="Cari menu" aria-label="Cari menu">
+      ${utama.map(k => `<a href="#${k}">${ikon(k)}${esc(HALAMAN[k].judul)}</a>`).join('')}
+      <div class="akun"><span class="bulat">${esc(inisial)}</span><div><b>${esc(user.nama)}</b><div>${esc(user.role.replace(/_/g, ' '))}</div><a href="#" id="sandi">Ganti password</a> · <a href="#" id="keluar">Keluar</a></div></div></nav>
+    <div class="isi"><div class="remah" id="remah"></div><main></main></div></div>
     <div class="bawah">${bawah.map(k => `<a href="#${k}">${ikon(k)}<span>${esc(HALAMAN[k].pendek)}</span></a>`).join('')}<a href="#" class="lainnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Menu</span></a></div></div>`;
+  isiSite(); jamAtas();
+  $('#site').onchange = e => {
+    siteAktif = e.target.value; simpan_.set('site:' + user.username, siteAktif); sudahSiap = null;
+    tampil(); coba(siapkanOffline)();
+  };
+  $('#kunci').onclick = () => formSandi(false);
+  $('#carimenu').oninput = e => { const q = e.target.value.toLowerCase(); document.querySelectorAll('nav>a').forEach(a => { a.hidden = !a.textContent.toLowerCase().includes(q); }); };
+  coba(muatSite)();
   utama.forEach(k => document.querySelectorAll(`a[href="#${k}"]`).forEach(a => { a.onclick = e => { e.preventDefault(); halaman = k; $('nav').classList.remove('buka'); tampil(); }; }));
   $('.lainnya').onclick = e => { e.preventDefault(); $('nav').classList.toggle('buka'); };
   $('#sandi').onclick = e => { e.preventDefault(); $('nav').classList.remove('buka'); formSandi(false); };
@@ -701,6 +798,7 @@ const tampil = coba(async () => {
   if (!menuSaya().includes(k)) return;
   const nomor = ++urutanTampil;
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('aktif', a.getAttribute('href') === '#' + (HALAMAN[k].induk || k)));
+  $('#remah').textContent = HALAMAN[k].judul;
   $('main').innerHTML = '<p class="redup">Memuat…</p>';
   const gambar = await (k === 'dashboard' ? dashboard() : k === 'laporan' ? laporan() : k === 'fatigue' ? halamanFatigue() : k === 'raport' ? halamanRaport() : halamanTabel(k));
   if (user && nomor === urutanTampil) gambar(); // abaikan jawaban halaman yang sudah ditinggalkan
@@ -715,13 +813,22 @@ const kumpulan = obj => {
 async function dashboard() {
   const d = await api('dashboard');
   return () => {
-    const kartu = (j, n) => `<div class="kartu"><div class="redup">${j}</div><div class="angka">${n}</div></div>`;
     const cepat = menuSaya().filter(k => k !== 'dashboard' && !HALAMAN[k].induk);
-    $('main').innerHTML = `<div class="kepala"><h1>Health Dashboard</h1><div class="aksi"><button class="luar" onclick="print()">Cetak</button></div></div>
-    <div class="utama"><div>Kepatuhan MCU</div><div class="besar">${d.kepatuhan_mcu}%</div><div>${d.mcu.sudah} dari ${d.total_pekerja} pekerja masih berlaku</div>
-      <div class="pil-baris"><span>Pekerja <b>${d.total_pekerja}</b></span><span>Cakupan HRA <b>${d.cakupan_hra}%</b></span><span>Capaian program <b>${d.capaian_program}%</b></span><span>Unfit 30 hari <b>${d.fatigue.Unfit}</b></span></div></div>
-    <h3 class="judul">Menu cepat</h3><div class="cepat">${cepat.map((k, i) => `<button data-ke="${k}"><i class="w${i % 4}">${ikon(k)}</i>${esc(HALAMAN[k].pendek || HALAMAN[k].judul)}</button>`).join('')}</div>
-    ${d.mcu.jatuh_tempo || d.tindak_lanjut.lewat ? `<div class="ingat">⚠ ${d.mcu.jatuh_tempo} MCU jatuh tempo dalam 30 hari · ${d.tindak_lanjut.lewat} tindak lanjut lewat tenggat</div>` : ''}
+    const persen = (a, b) => b ? Math.round(a / b * 100) : 0;
+    const kpi = (judul, angka, satuan, isi, ket) => `<div class="kpi"><div>${judul}</div><div class="nilai">${angka}<small> ${satuan}</small></div>${isi}<div class="ket">${ket}</div></div>`;
+    const garis = p => `<div class="garis"><i style="width:${Math.min(100, p)}%"></i></div>`;
+    const cek = d.fatigue.Fit + d.fatigue['Perlu perhatian'] + d.fatigue.Unfit;
+    $('main').innerHTML = `<div class="utama"><div><span class="label">${esc(user.role.replace(/_/g, ' '))}</span><h1>${esc(siteAktif || 'Semua Site')}</h1><div class="redup">Health Dashboard · ${esc(new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }))}</div></div>
+      ${d.mcu.jatuh_tempo || d.tindak_lanjut.lewat || d.tenggat ? `<div class="tenggat"><b>⏳ ${d.tenggat ? 'Tenggat tindak lanjut terdekat ' + esc(new Date(d.tenggat).toLocaleDateString('id-ID')) : 'Perlu perhatian'}</b><div>${d.mcu.jatuh_tempo} MCU jatuh tempo 30 hari · ${d.tindak_lanjut.lewat} tindak lanjut lewat tenggat</div></div>` : ''}
+      <button class="luar" onclick="print()">Cetak</button></div>
+    <div class="kpi-baris">
+      ${kpi('Kepatuhan MCU', d.kepatuhan_mcu + '%', '', garis(d.kepatuhan_mcu), `${d.mcu.sudah} dari ${d.total_pekerja} pekerja berlaku`)}
+      ${kpi('Fatigue Check 30 hari', cek, 'pemeriksaan', `<div class="chip"><span class="c1"><b>${d.fatigue.Unfit}</b>UNFIT</span><span class="c2"><b>${d.fatigue['Perlu perhatian']}</b>PERHATIAN</span><span class="c3"><b>${d.fatigue.Fit}</b>FIT</span></div>`, '')}
+      ${kpi('Tindak Lanjut', d.tindak_lanjut.terbuka, 'belum selesai', garis(persen(d.tindak_lanjut.lewat, d.tindak_lanjut.terbuka)), `${d.tindak_lanjut.lewat} lewat tenggat`)}
+      ${kpi('Cakupan HRA', d.cakupan_hra + '%', '', garis(d.cakupan_hra), `Capaian program ${d.capaian_program}%`)}
+    </div>
+    <div class="cepat">${cepat.map((k, i) => `<button data-ke="${k}"><i class="w${i % 4}">${ikon(k)}</i>${esc(HALAMAN[k].pendek || HALAMAN[k].judul)}</button>`).join('')}</div>
+    ${d.per_site?.length ? `<div class="kartu per-site"><h3>Kepatuhan MCU per Site</h3>${d.per_site.map(x => { const p = persen(x.sudah, x.pekerja), rendah = x.pekerja && p < 50; return `<div class="elemen ${rendah ? 'rendah' : ''}"><div><b>${esc(x.site)}</b><span><b>${p}%</b> ${x.sudah}/${x.pekerja} pekerja</span></div>${garis(p)}${rendah ? '<p>Di bawah 50% — jadwalkan MCU pekerja di site ini.</p>' : ''}</div>`; }).join('')}</div>` : ''}
     <h3 class="judul">Indikator</h3>
     <div class="kisi lebar">
       <div class="kartu"><h3>Tingkat risiko kesehatan (HRA disetujui)</h3>${kumpulan(d.risiko)}</div>
@@ -758,7 +865,7 @@ async function halamanTabel(kunci) {
   const peta = Object.fromEntries(program.map(p => [p.id, p.nama]));
   return () => {
     const tulis = h.tulis.includes(user.role);
-    const kolom = h.kolom.filter(k => !h.sembunyi?.includes(k));
+    const kolom = h.kolom.filter(k => !h.sembunyi?.includes(k) && !(k === 'site' && siteAktif && tabel !== 'Users'));
     const medis = tabel === 'MCU' && MED.includes(user.role);
     $('main').innerHTML = `<div class="kepala"><h1>${esc(h.judul)}</h1><div class="aksi">
       <input class="cari" type="search" placeholder="Cari nama…" aria-label="Cari">
@@ -828,15 +935,16 @@ function unduh(blob, nama) {
 }
 
 /* ---------- Impor Data Karyawan dari Excel ---------- */
-const KOLOM_IMPOR = [['nik', 'NIK'], ['nama', 'Nama'], ['departemen', 'Departemen'], ['jabatan', 'Jabatan'], ['lokasi', 'Lokasi Kerja'], ['tanggal_masuk', 'Tanggal Masuk'], ['aktif', 'Aktif']];
+const KOLOM_IMPOR = [['nik', 'NIK'], ['nama', 'Nama'], ['departemen', 'Departemen'], ['jabatan', 'Jabatan'], ['lokasi', 'Lokasi Kerja'], ['tanggal_masuk', 'Tanggal Masuk'], ['aktif', 'Aktif'], ['site', 'Site']];
 
 function templatePekerja() {
   const kolomXml = n => `<cols>${n.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" style="1" customWidth="1"/>`).join('')}</cols>`;
-  const lembar = (lebar, baris) => `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${kolomXml(lebar)}<sheetData>${baris.map((b, i) => `<row r="${i + 1}">${b.map((t, j) => `<c r="${'ABCDEFG'[j]}${i + 1}" s="${i ? 1 : 2}" t="inlineStr"><is><t>${esc(t)}</t></is></c>`).join('')}</row>`).join('')}</sheetData></worksheet>`;
+  const lembar = (lebar, baris) => `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${kolomXml(lebar)}<sheetData>${baris.map((b, i) => `<row r="${i + 1}">${b.map((t, j) => `<c r="${'ABCDEFGH'[j]}${i + 1}" s="${i ? 1 : 2}" t="inlineStr"><is><t>${esc(t)}</t></is></c>`).join('')}</row>`).join('')}</sheetData></worksheet>`;
   const petunjuk = [['Kolom', 'Wajib?', 'Cara isi', 'Contoh'],
     ['NIK', 'Ya', 'Nomor induk karyawan, tidak boleh sama', '00123'], ['Nama', 'Ya', 'Nama lengkap', 'Budi Santoso'],
     ['Departemen', 'Ya', 'Tulis seragam (jangan campur singkatan)', 'Produksi'], ['Jabatan', 'Ya', 'Jabatan kerja', 'Operator Dump Truck'],
     ['Lokasi Kerja', 'Tidak', 'Pit, workshop, kantor, dll.', 'Pit A'], ['Tanggal Masuk', 'Tidak', 'Tanggal/bulan/tahun', '15/03/2024'], ['Aktif', 'Tidak', 'ya atau tidak (kosong = ya)', 'ya'],
+    ['Site', 'Tidak', 'Nama site persis seperti di aplikasi (kosong = site yang sedang dipilih)', 'PT Cahaya Ginda Ganda'],
     ['Catatan', '', 'Isi data di lembar "Pekerja" mulai baris 2. Jangan ubah judul kolom.', '']];
   const ns = 'http://schemas.openxmlformats.org', rel = ns + '/officeDocument/2006/relationships', tipe = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
   const blob = zip([
@@ -846,7 +954,7 @@ function templatePekerja() {
     ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="${ns}/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${rel}/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
     // gaya 1 = format teks (nol di depan NIK tidak hilang), gaya 2 = judul tebal berwarna
     ['xl/styles.xml', `<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="${ns}/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF006D77"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf numFmtId="49" applyNumberFormat="1"/><xf numFmtId="49" fontId="1" fillId="2" applyNumberFormat="1" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`],
-    ['xl/worksheets/sheet1.xml', lembar([16, 28, 18, 24, 18, 16, 8], [KOLOM_IMPOR.map(k => k[1])])],
+    ['xl/worksheets/sheet1.xml', lembar([16, 28, 18, 24, 18, 16, 8, 28], [KOLOM_IMPOR.map(k => k[1])])],
     ['xl/worksheets/sheet2.xml', lembar([16, 10, 62, 22], petunjuk)]
   ]);
   return new Blob([blob], { type: tipe + 'sheet' });
@@ -914,7 +1022,7 @@ function tanggalExcel(v) {
 
 function periksaImpor(baris) {
   const rapi = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
-  const alias = { nik: 'nik', nikkaryawan: 'nik', nama: 'nama', departemen: 'departemen', dept: 'departemen', jabatan: 'jabatan', lokasi: 'lokasi', lokasikerja: 'lokasi', tanggalmasuk: 'tanggal_masuk', aktif: 'aktif' };
+  const alias = { nik: 'nik', nikkaryawan: 'nik', nama: 'nama', departemen: 'departemen', dept: 'departemen', jabatan: 'jabatan', lokasi: 'lokasi', lokasikerja: 'lokasi', tanggalmasuk: 'tanggal_masuk', aktif: 'aktif', site: 'site' };
   const kepala = baris.findIndex(b => ['nik', 'nama'].every(k => b.sel.some(s => alias[rapi(s)] === k)));
   if (kepala < 0) throw new Error('Judul kolom NIK dan Nama tidak ditemukan. Gunakan Template Excel.');
   const peta = baris[kepala].sel.map(s => alias[rapi(s)]);
@@ -926,7 +1034,8 @@ function periksaImpor(baris) {
     if (/^\d+(\.\d+)?e\+?\d+$/i.test(o.nik)) o.nik = BigInt(Math.round(Number(o.nik))).toString();
     const tgl = tanggalExcel(o.tanggal_masuk), aktif = (o.aktif || '').toLowerCase();
     const salah = !o.nik ? 'NIK kosong' : sudah.has(o.nik) ? 'NIK ganda di file' : tgl === null ? 'Tanggal Masuk tidak dikenali (pakai 15/03/2024)'
-      : aktif && !YA.includes(aktif) ? 'Kolom Aktif harus ya atau tidak' : '';
+      : aktif && !YA.includes(aktif) ? 'Kolom Aktif harus ya atau tidak'
+      : o.site && daftarSite.length && !daftarSite.includes(o.site) ? `Site "${o.site}" belum terdaftar` : '';
     if (salah) { galat.push(`Baris ${b.nomor}: ${salah}`); continue; }
     sudah.add(o.nik);
     rows.push({ ...o, tanggal_masuk: tgl, aktif, _baris: b.nomor });
@@ -936,6 +1045,7 @@ function periksaImpor(baris) {
 
 function pilihExcel(lama) {
   if (!navigator.onLine) return toast('Impor Excel perlu sinyal internet', true);
+  if (!siteAktif && daftarSite.length > 1) toast('Site kosong di file? Pilih site di bagian atas dahulu.');
   const f = document.createElement('input');
   f.type = 'file'; f.accept = '.xlsx';
   f.onchange = coba(async () => {
@@ -949,7 +1059,7 @@ function pilihExcel(lama) {
     });
     if (siap.length > 5000) throw new Error('Maksimal 5000 baris per impor');
     const baru = siap.filter(r => !nik.has(r.nik)).length;
-    dialog(`<h3>Periksa sebelum impor</h3><p><b>${baru}</b> karyawan baru · <b>${siap.length - baru}</b> diperbarui · <b>${galat.length}</b> baris dilewati</p>
+    dialog(`<h3>Periksa sebelum impor</h3><p class="redup">Site tujuan: ${esc(siteAktif || user.site || (daftarSite.length === 1 ? daftarSite[0] : 'sesuai kolom Site di file'))}</p><p><b>${baru}</b> karyawan baru · <b>${siap.length - baru}</b> diperbarui · <b>${galat.length}</b> baris dilewati</p>
       ${galat.length ? `<div class="teks-merah">${galat.slice(0, 20).map(esc).join('<br>')}${galat.length > 20 ? `<br>…dan ${galat.length - 20} lainnya` : ''}</div>` : ''}
       <div class="tabel"><table><thead><tr>${KOLOM_IMPOR.slice(0, 4).map(k => `<th>${k[1]}</th>`).join('')}</tr></thead><tbody>${siap.slice(0, 5).map(r => `<tr>${KOLOM_IMPOR.slice(0, 4).map(k => `<td>${esc(r[k[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <p class="redup">Tekan Simpan untuk mengimpor ${siap.length} baris.</p>`, siap.length ? async () => {
@@ -1002,7 +1112,11 @@ async function formData(tabel, r) {
   const medan = F[tabel].map(([k, label, tipe = 'text', pilihan, wajib]) => {
     const v = nilai[k] ?? (k === 'aktif' ? 'ya' : ''), req = wajib ? 'required' : '';
     let el;
-    if (tipe === 'textarea') el = `<textarea name="${k}" ${req}>${esc(v)}</textarea>`;
+    if (tipe === 'site') {
+      const pilih = user.site && tabel !== 'Users' ? [user.site] : daftarSite;
+      el = `<select name="${k}" ${req}>${opsi(pilih.map(p => [p, p]), nilai[k] || (tabel === 'Users' ? '' : siteAktif || (pilih.length === 1 ? pilih[0] : '')))}</select>`;
+    }
+    else if (tipe === 'textarea') el = `<textarea name="${k}" ${req}>${esc(v)}</textarea>`;
     else if (tipe === 'select') el = `<select name="${k}" ${req}>${opsi(pilihan.map(p => [p, p]), v)}</select>`;
     else if (tipe === 'pekerja' || tipe === 'program') el = `<select name="${k}" ${req}>${opsi(daftar, v)}</select>`;
     else if (tipe === 'saran') el = `<input name="${k}" value="${esc(v)}" list="l-${k}" ${req}><datalist id="l-${k}">${pilihan.map(p => `<option value="${esc(p)}">`).join('')}</datalist>`;
@@ -2512,13 +2626,15 @@ async function formFatigue(sheet) {
   let draf = null;
   try { draf = JSON.parse(localStorage.getItem(kunci)); } catch {}
   const awal = draf || sheet || { tanggal: hariLokal(), waktu: jamKini(), shift: new Date().getHours() >= 6 && new Date().getHours() < 18 ? 'Siang' : 'Malam', items: [{}] };
-  const dept = [...new Set(pekerja.map(p => p.departemen))].sort();
+  const siteForm = awal.site || siteAktif || user.site || daftarSite[0] || '';
+  const deptDi = site => [...new Set(pekerja.filter(p => !site || !p.site || p.site === site).map(p => p.departemen))].sort();
+  const dept = deptDi(siteForm);
   const input = (k, label, tipe = 'text', v = awal[k]) => `<label>${label}<input name="${k}" type="${tipe}" value="${esc(v)}"></label>`;
 
   dialog(`<h3>${sheet ? 'Revisi' : 'Pemeriksaan'} Fatigue Check</h3>
     ${draf ? '<p class="ingat">Draf dipulihkan. <button type="button" class="kecil luar" id="buang">Buang draf</button></p>' : ''}
     ${sheet?.ttd?.length ? '<p class="ingat">Menyimpan revisi akan membatalkan semua tanda tangan.</p>' : ''}
-    <div class="medan"><label>Departemen *<select name="departemen" required>${opsi(dept.map(d => [d, d]), awal.departemen)}</select></label>
+    <div class="medan">${daftarSite.length ? `<label>Site *<select name="site" required>${opsi((user.site ? [user.site] : daftarSite).map(d => [d, d]), siteForm)}</select></label>` : ''}<label>Departemen *<select name="departemen" required>${opsi(dept.map(d => [d, d]), awal.departemen)}</select></label>
       ${input('tanggal', 'Tanggal *', 'date')}${input('waktu', 'Waktu (WITA) *', 'time')}
       <label>Shift *<select name="shift">${opsi([['Siang', 'Siang'], ['Malam', 'Malam']], awal.shift)}</select></label>
       ${input('lokasi', 'Lokasi *')}${input('pengawas', 'Nama pengawas area')}${input('jabatan_pengawas', 'Jabatan pengawas')}</div>
@@ -2533,7 +2649,7 @@ async function formFatigue(sheet) {
   const form = $('#modal form'), wadah = $('#orang');
   form.noValidate = true;
   let nomor = 0;
-  const calon = () => pekerja.filter(p => p.departemen === form.elements.departemen.value).map(p => [p.nik, `${p.nama} – ${p.nik}`]);
+  const calon = () => pekerja.filter(p => p.departemen === form.elements.departemen.value && (!form.elements.site || !p.site || p.site === form.elements.site.value)).map(p => [p.nik, `${p.nama} – ${p.nik}`]);
   const kartu = (i = {}) => {
     const n = ++nomor, el = document.createElement('fieldset');
     el.className = 'orang';
@@ -2565,7 +2681,8 @@ async function formFatigue(sheet) {
   (awal.items?.length ? awal.items : [{}]).forEach(kartu);
   form.oninput = autosave;
   form.onchange = e => {
-    if (e.target.name === 'departemen') wadah.querySelectorAll('.orang').forEach(el => { const s = $('select', el); s.innerHTML = opsi(calon(), s.value); info(el); });
+    if (e.target.name === 'site') { const d = form.elements.departemen; d.innerHTML = opsi(deptDi(e.target.value).map(x => [x, x]), d.value); }
+    if (['departemen', 'site'].includes(e.target.name)) wadah.querySelectorAll('.orang').forEach(el => { const s = $('select', el); s.innerHTML = opsi(calon(), s.value); info(el); });
     if (e.target.dataset.k === 'nik') info(e.target.closest('.orang'));
     autosave();
   };
